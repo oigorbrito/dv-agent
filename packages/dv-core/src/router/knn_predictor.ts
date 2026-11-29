@@ -112,9 +112,7 @@ export class KnnRoutingPredictor {
 		this.minWeight = minWeight;
 	}
 	predict(taskId: string, features: TaskFeatureVector): KnnPrediction {
-		if (this.holdoutIds.has(taskId)) {
-			/* target holdout is permitted; only exemplar leakage is forbidden */
-		}
+		/* target holdout is permitted; only exemplar leakage is forbidden (ver construtor) */
 		const neighbors = this.examples
 			.filter((e) => e.taskId !== taskId)
 			.map((e) => ({ taskId: e.taskId, similarity: cosine(features, e.features), failedRung0: e.failedRung0 }))

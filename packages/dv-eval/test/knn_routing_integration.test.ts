@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { checkLedgerConformance } from "@dv-agent/core";
-import { loadRoutingHistory } from "../src/bench/routing_history.ts";
 import { REGISTERED_CALIBRATION, REGISTERED_HOLDOUT } from "../src/bench/routing_calibration.ts";
+import { loadRoutingHistory } from "../src/bench/routing_history.ts";
 import { runSmoke } from "../src/smoke/runner.ts";
 
 // Histórico sintético com a mesma forma de um dv-bench-summary-v2. Não depende de runs/ (ignorado pelo git).

@@ -102,10 +102,7 @@ type AssistantDiagnostic = NonNullable<AssistantMessage["diagnostics"]>[number];
  * Diagnóstico `agy_tool_activity`: chamadas de ferramenta que o próprio agy executou no turno (via fs/terminal do
  * cliente ACP). Não são blocos toolCall: o agent-loop não as reexecuta. execute_rung as grava no ledger.
  */
-function toolActivityDiagnostic(
-	calls: readonly AgyToolActivity[],
-	malformedUpdates: number,
-): AssistantDiagnostic {
+function toolActivityDiagnostic(calls: readonly AgyToolActivity[], malformedUpdates: number): AssistantDiagnostic {
 	return {
 		type: "agy_tool_activity",
 		timestamp: Date.now(),

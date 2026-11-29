@@ -28,11 +28,7 @@ export interface RegradeReport {
 }
 
 /** Reavalia um degrau. Grava o novo result.json em outRoot/<nome do degrau>, sem tocar no original. */
-export async function regradeStep(input: {
-	taskDir: string;
-	stepDir: string;
-	outRoot: string;
-}): Promise<RegradeEntry> {
+export async function regradeStep(input: { taskDir: string; stepDir: string; outRoot: string }): Promise<RegradeEntry> {
 	const name = input.stepDir.split(/[\\/]/).filter(Boolean).pop() ?? input.stepDir;
 	const snapshot = join(input.stepDir, WORKSPACE_SNAPSHOT_DIR);
 	const recordedPath = join(input.stepDir, "result.json");

@@ -1,7 +1,7 @@
 // Política de trials: mínimo de réplicas por tarefa (regra de leaderboard: >= 5) e erro padrão agrupado por tarefa.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type BenchOptions, assertGovernance } from "../src/bench/ablation.ts";
+import { assertGovernance, type BenchOptions } from "../src/bench/ablation.ts";
 import { type RunRecord, taskClusteredSe } from "../src/bench/report.ts";
 
 function run(taskId: string, solved: boolean): RunRecord {

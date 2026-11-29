@@ -46,9 +46,9 @@ import type { StreamFn } from "@earendil-works/pi-agent-core";
 import type { AssistantMessage, Model } from "@earendil-works/pi-ai";
 import { openLiveSession } from "../auth/live_session.ts";
 import { resolveAuthPath } from "../auth/subscription.ts";
+import { WORKSPACE_SNAPSHOT_DIR } from "../bench/regrade.ts";
 import { assertNoRoutingHistoryLeakage, loadRoutingHistory } from "../bench/routing_history.ts";
 import { copyCandidate, hashTree, loadTask, type OracleResult, runOracle } from "../oracle/verifier.ts";
-import { WORKSPACE_SNAPSHOT_DIR } from "../bench/regrade.ts";
 import { findPackageRoot } from "../package_paths.ts";
 import { loadApprovedProbes } from "../probe/provider_probe.ts";
 import { readLedgerMetrics } from "./ledger_metrics.ts";
@@ -487,9 +487,9 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeSummary> {
 						expectedOracleHashes,
 					});
 			// Snapshot do workspace final, sem symlinks: permite reavaliar o degrau com um oráculo novo (regrade).
-				mkdirSync(stepDir, { recursive: true });
-				copyCandidate(workspace, join(stepDir, WORKSPACE_SNAPSHOT_DIR));
-				const verification: Attempt["verification"] = oracle?.verification ?? null;
+			mkdirSync(stepDir, { recursive: true });
+			copyCandidate(workspace, join(stepDir, WORKSPACE_SNAPSHOT_DIR));
+			const verification: Attempt["verification"] = oracle?.verification ?? null;
 			attempts.push({
 				rung: decision.rung,
 				role: decision.role,

@@ -738,3 +738,20 @@ test("intake: link simbólico como arquivo dentro do workspace é rejeitado", as
 		rmSync(tmp, { recursive: true, force: true });
 	}
 });
+
+test("aplicador de patch recusa link quebrado no caminho de escrita (não grava fora do destino)", () => {
+	const tmp = mkdtempSync(join(tmpdir(), "dv-patch-link-"));
+	try {
+		const target = join(tmp, "ws");
+		const outside = join(tmp, "outside", "pwned.txt");
+		mkdirSync(target);
+		mkdirSync(join(tmp, "outside"));
+		// Link quebrado para fora: existsSync é falso, então um teste só com existsSync deixaria passar.
+		symlinkSync(outside, join(target, "evil.txt"));
+		const patch = "--- /dev/null\n+++ b/evil.txt\n@@ -0,0 +1 @@\n+ATAQUE\n";
+		assert.throws(() => applyUnifiedDiff(patch, target), /symlink|link/i);
+		assert.equal(existsSync(outside), false, "nenhum arquivo gravado fora do destino");
+	} finally {
+		rmSync(tmp, { recursive: true, force: true });
+	}
+});

@@ -12,6 +12,10 @@ const SECRET_PATTERNS: readonly RegExp[] = [
 	/\bAIza[0-9A-Za-z_-]{30,}/g,
 	/\bAKIA[0-9A-Z]{16}\b/g,
 	/\bgh[pousr]_[A-Za-z0-9]{20,}/g,
+	// Chaves Groq (provedor gratuito usado pelo projeto).
+	/\bgsk_[A-Za-z0-9]{20,}/g,
+	// Variável de ambiente com nome de credencial (ex.: GROQ_API_KEY=valor). Maiúsculas de propósito: não casa total_tokens.
+	/\b([A-Z][A-Z0-9_]*_(?:API_KEY|SECRET|PASSWORD|TOKEN)\s*[=:]\s*)[^\s"'`]{8,}/g,
 	// Atribuição de credencial: literal entre aspas (>= 8 chars) ou valor sem aspas com >= 16 chars misturando letras e dígitos.
 	// Não casa expressões de código (`token = 0`, `token = math.ceil(raw)`), que são texto legítimo do modelo.
 	/\b((?:api[_-]?key|secret|token|password)\s*[=:]\s*)(?:(["'])[^"'\s]{8,}\2|(?=[A-Za-z0-9_\-./+]*\d)(?=[A-Za-z0-9_\-./+]*[A-Za-z])[A-Za-z0-9_\-./+]{16,})/gi,

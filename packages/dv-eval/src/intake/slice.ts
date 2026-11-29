@@ -1,7 +1,7 @@
 // Fatia externa congelada (manifesto dv-external-slice-manifest-v1): construção pelo intake_gate fail-closed,
 // verificação offline de integridade (hashes por arquivo, manifest_sha256 e dataset_sha256) e carregamento verificado.
 import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import {
 	computeDatasetSha256,
 	computeManifestSha256,
@@ -104,7 +104,12 @@ export function verifySliceManifest(manifestPath: string): SliceVerification {
 		const msg = err instanceof Error ? err.message : String(err);
 		return { ok: false, errors: [`manifesto ilegível: ${msg}`], tasksDir: join(base, SLICE_TASKS_DIR) };
 	}
-	const tasksDir = join(base, manifest.tasks_dir ?? SLICE_TASKS_DIR);
+	const tasksDirRel = manifest.tasks_dir ?? SLICE_TASKS_DIR;
+	const tasksDir = resolve(base, tasksDirRel);
+	// tasks_dir vem do próprio manifesto: sem isso, um caminho que sobe um nível lê tarefas de fora da fatia.
+	if (isAbsolute(tasksDirRel) || relative(base, tasksDir).startsWith("..")) {
+		errors.push(`tasks_dir fora da pasta do manifesto: ${tasksDirRel}`);
+	}
 	if (manifest.schema !== SLICE_SCHEMA) errors.push(`schema inesperado: ${String(manifest.schema)}`);
 	if (manifest.gate?.fail_closed !== true) errors.push("gate não declarado fail-closed");
 	if (!Array.isArray(manifest.tasks) || manifest.tasks.length === 0) {

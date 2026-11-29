@@ -165,7 +165,7 @@ export function verifySliceManifest(manifestPath: string): SliceVerification {
 }
 
 /** Arquivo versionado com o dataset_sha256 de cada fatia, fixado fora do manifesto (relativo à raiz do repositório). */
-export const SLICE_PINS_PATH = "experiments/p1/slice-pins-v1.json";
+const SLICE_PINS_PATH = "experiments/p1/slice-pins-v1.json";
 
 /**
  * Carrega o diretório de tarefas somente se a fatia passar na verificação de integridade E o dataset_sha256 bater com o

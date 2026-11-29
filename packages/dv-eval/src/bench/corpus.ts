@@ -7,7 +7,6 @@ import { loadTask } from "../oracle/verifier.ts";
 
 /** Tiers positivos: easy, medium, hard e frontier (tarefas de alta densidade para discriminar modelos menores). */
 export const TIERS = ["easy", "medium", "hard", "frontier"] as const;
-export type Tier = (typeof TIERS)[number];
 export const NEGATIVE_TIER = "negative" as const;
 /** Todos os tiers válidos no corpus, incluindo o controle negativo. */
 export const CORPUS_TIERS = [...TIERS, NEGATIVE_TIER] as const;
@@ -22,7 +21,7 @@ export interface CorpusTask {
 	expectedOutcome: "solved" | "unsolved";
 }
 
-export function isCorpusTier(value: unknown): value is CorpusTier {
+function isCorpusTier(value: unknown): value is CorpusTier {
 	return typeof value === "string" && (CORPUS_TIERS as readonly string[]).includes(value);
 }
 
@@ -60,7 +59,7 @@ export function discoverCorpus(corpusDir: string): CorpusTask[] {
 	return tasks.sort((a, b) => tierRank(a.tier) - tierRank(b.tier) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
-export interface TaskFilter {
+interface TaskFilter {
 	tier: CorpusTier | "all";
 	task?: string;
 	/** Lista explícita de IDs (ordem do corpus). Exclui `task`. Não respeita a exclusão do tier negativo. */

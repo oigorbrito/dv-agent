@@ -2,10 +2,10 @@
 // As unidades são tarefas; réplicas da mesma tarefa permanecem agrupadas no mesmo bootstrap draw.
 import type { BenchReport, RunRecord } from "./report.ts";
 
-export const DEFAULT_PAIRED_BOOTSTRAP_SEED = 20261120;
-export const DEFAULT_PAIRED_BOOTSTRAP_RESAMPLES = 10_000;
+const DEFAULT_PAIRED_BOOTSTRAP_SEED = 20261120;
+const DEFAULT_PAIRED_BOOTSTRAP_RESAMPLES = 10_000;
 
-export interface BootstrapDifference {
+interface BootstrapDifference {
 	/** Média não ponderada das diferenças por tarefa (policyB - policyA). */
 	estimate: number | null;
 	ci95: [number, number] | null;
@@ -17,7 +17,7 @@ export interface BootstrapDifference {
 	excluded_pairs: string[];
 }
 
-export interface PairedBootstrapResult {
+interface PairedBootstrapResult {
 	policy_a: string;
 	policy_b: string;
 	seed: number;

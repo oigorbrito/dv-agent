@@ -75,7 +75,7 @@ export function sanitizeTransportMessage(text: string): string {
 	return redacted.length > MAX_MESSAGE_CHARS ? `${redacted.slice(0, MAX_MESSAGE_CHARS)}…` : redacted;
 }
 
-export type AgyToolStatus = "pending" | "in_progress" | "completed" | "failed";
+type AgyToolStatus = "pending" | "in_progress" | "completed" | "failed";
 
 const AGY_TOOL_STATUSES: readonly string[] = ["pending", "in_progress", "completed", "failed"];
 
@@ -151,7 +151,7 @@ export interface AcpModelSwitch {
 	status: "confirmed" | "unconfirmed";
 }
 
-export interface AcpOpenOptions {
+interface AcpOpenOptions {
 	command?: readonly string[];
 	spawn?: SpawnFn;
 	cwd: string;

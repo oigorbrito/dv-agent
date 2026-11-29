@@ -220,7 +220,7 @@ export function terminalDetached(platform: NodeJS.Platform): boolean {
 }
 
 /** Plano de encerramento de um terminal, decidido por plataforma (função pura, testável em qualquer SO). */
-export type TerminationPlan =
+type TerminationPlan =
 	| { kind: "taskkill"; args: readonly string[] }
 	| { kind: "process_group"; pid: number }
 	| { kind: "child_kill" };

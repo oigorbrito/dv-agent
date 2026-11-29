@@ -13,7 +13,7 @@ export interface PriceEntry {
 }
 
 /** Tabela de preços versionada. Chave: `provider/modelId`. */
-export interface MeteredPriceBook {
+interface MeteredPriceBook {
 	kind: "metered";
 	id: string;
 	source: string;
@@ -21,7 +21,7 @@ export interface MeteredPriceBook {
 }
 
 /** Sessão de assinatura (OAuth de plano): o custo marginal por token não é cobrado em USD. */
-export interface SubscriptionPriceBook {
+interface SubscriptionPriceBook {
 	kind: "subscription";
 	id: string;
 	source: string;
@@ -30,12 +30,12 @@ export interface SubscriptionPriceBook {
 export type PriceBook = MeteredPriceBook | SubscriptionPriceBook;
 
 /** usd null só com basis "subscription_session"; para preço desconhecido, costForMessage retorna null. */
-export interface CallCost {
+interface CallCost {
 	usd: number | null;
 	basis: string;
 }
 
-export const SUBSCRIPTION_BASIS = "subscription_session";
+const SUBSCRIPTION_BASIS = "subscription_session";
 
 /**
  * Custo de uma chamada. Sessão de assinatura: usd null, basis subscription_session. Total reportado pelo provedor

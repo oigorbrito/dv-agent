@@ -21,9 +21,9 @@ import { requireSubscriptionSession } from "./subscription.ts";
 export type LiveAuthMode = "api-key" | "subscription";
 
 /** Timeout por requisição do agy (initialize, session/new e session/prompt). Mesmo prazo do CLI oficial (300 s). */
-export const AGY_TIMEOUT_MS = 300_000;
+const AGY_TIMEOUT_MS = 300_000;
 
-export interface LiveSession {
+interface LiveSession {
 	model: Model<string>;
 	streamFn: StreamFn;
 	priceBook: PriceBook;

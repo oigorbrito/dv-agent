@@ -15,7 +15,7 @@ import {
 } from "@dv-agent/core";
 import { type LedgerSummary, readLedgerSummary } from "./ledger_summary.ts";
 
-export const ORACLE_RESULT_SCHEMA = "dv-oracle-result-v1";
+const ORACLE_RESULT_SCHEMA = "dv-oracle-result-v1";
 
 /** Tarefa calibrada: contrato mínimo lido de task.json. */
 export interface EvalTask {
@@ -26,7 +26,7 @@ export interface EvalTask {
 	oracle: { dir: string; command: string[]; timeout_ms: number };
 }
 
-export interface OracleInput {
+interface OracleInput {
 	taskDir: string;
 	candidateDir: string;
 	outdir: string;
@@ -61,7 +61,7 @@ export interface OracleResult {
 	tamper_violations?: string[];
 }
 
-export interface OracleIntegrityResult {
+interface OracleIntegrityResult {
 	intact: boolean;
 	tamper_detected: boolean;
 	violations: string[];

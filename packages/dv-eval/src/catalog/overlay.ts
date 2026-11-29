@@ -22,7 +22,7 @@ const OVERLAY_ENTRIES: readonly OverlayEntry[] = [
 ];
 
 /** Modelo de chat no formato do catálogo (campos usados pelo dv-eval). */
-export type ChatModel = Record<string, unknown> & { id: string; name: string; api: string };
+type ChatModel = Record<string, unknown> & { id: string; name: string; api: string };
 
 /** Lê um modelo de chat: primeiro o overlay local, depois o catálogo gerado do pi-ai. */
 export function getChatModel(provider: BuiltinProvider, modelId: string): ChatModel | undefined {

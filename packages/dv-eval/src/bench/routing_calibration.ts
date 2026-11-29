@@ -11,7 +11,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { extractPythonSignals, type SourceFile } from "@dv-agent/core";
 
-export interface Partition {
+interface Partition {
 	calibration: readonly string[];
 	holdout: readonly string[];
 }
@@ -76,7 +76,7 @@ export const CALIBRATION_EVIDENCE: readonly { task_id: string; rung0_passes: num
 /** Limiar calibrado committed. Deve ser igual a calibrateFromCorpus().threshold (teste garante). */
 export const CALIBRATED_STRONG_FROM_DEPTH: number | null = null;
 
-export interface Sample {
+interface Sample {
 	task_id: string;
 	import_depth: number;
 	needs_strong: boolean;
@@ -107,7 +107,7 @@ export function calibrateStrongFromDepth(samples: readonly Sample[]): number | n
 }
 
 /** Lê os arquivos de um workspace (sem __pycache__), com caminhos relativos e `/` como separador. */
-export function readWorkspaceFiles(workspaceDir: string): SourceFile[] {
+function readWorkspaceFiles(workspaceDir: string): SourceFile[] {
 	const out: SourceFile[] = [];
 	const walk = (dir: string): void => {
 		for (const name of readdirSync(dir).sort()) {

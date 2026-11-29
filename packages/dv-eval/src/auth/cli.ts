@@ -11,7 +11,7 @@ Comandos:
   check              Verifica prontidão da sessão (exit 0 = ready, 1 = not_ready, 2 = invalid)
 `;
 
-export type ParsedAuthCli =
+type ParsedAuthCli =
 	| { kind: "help" }
 	| { kind: "login"; provider: string; mode: AuthLoginMode; authPath?: string }
 	| { kind: "check"; provider: string; json: boolean; refresh: boolean; authPath?: string };
@@ -80,7 +80,7 @@ export function parseAuthCliArgs(argv: readonly string[]): ParsedAuthCli {
 	throw new Error(`subcomando desconhecido em "dv auth": ${sub}`);
 }
 
-export async function runAuthCli(argv: readonly string[]): Promise<number> {
+async function runAuthCli(argv: readonly string[]): Promise<number> {
 	const parsed = parseAuthCliArgs(argv);
 	if (parsed.kind === "help") {
 		process.stdout.write(HELP);

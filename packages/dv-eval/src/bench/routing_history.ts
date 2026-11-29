@@ -26,7 +26,7 @@ function inside(parent: string, candidate: string): boolean {
 }
 
 /** Pure projection de summary.json -> observações verificáveis do degrau 0. */
-export function observationsFromBenchSummary(
+function observationsFromBenchSummary(
 	input: unknown,
 	options: { calibrationTaskIds: ReadonlySet<string>; tierByTask: ReadonlyMap<string, string>; sourcePath: string },
 ): EmpiricalObservation[] {

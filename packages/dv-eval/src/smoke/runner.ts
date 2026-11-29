@@ -68,7 +68,7 @@ export const EDITOR_FINISH_HINT =
 	"Assim que os testes locais passarem, responda imediatamente sem chamar novas ferramentas.";
 
 /** Repassa a temperatura ao stream. O adaptador só a envia quando o modelo suporta (compat.supportsTemperature). */
-export function withTemperature(streamFn: StreamFn, temperature: number | undefined): StreamFn {
+function withTemperature(streamFn: StreamFn, temperature: number | undefined): StreamFn {
 	if (temperature === undefined) return streamFn;
 	return (model, context, options) => streamFn(model, context, { ...options, temperature });
 }
@@ -106,7 +106,7 @@ export interface SmokeOptions {
 	contractId?: string;
 }
 
-export interface StepRecord {
+interface StepRecord {
 	step: number;
 	rung: number;
 	role: string;
@@ -131,7 +131,7 @@ export interface StepRecord {
 	plan_from_architect: boolean;
 }
 
-export interface SmokeSummary {
+interface SmokeSummary {
 	schema: "dv-smoke-summary-v1";
 	task_id: string;
 	policy: PolicyName;

@@ -70,7 +70,7 @@ export interface CallStartedPayload {
 	api: string;
 }
 
-export interface CallRecord {
+interface CallRecord {
 	stop_reason: string;
 	error_message?: string;
 	usage: { input: number; output: number; cache_read: number; cache_write: number; total: number };

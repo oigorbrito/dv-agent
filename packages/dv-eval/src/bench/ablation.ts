@@ -76,7 +76,7 @@ export class ConformanceFailure extends Error {
 	}
 }
 
-export function sha256File(path: string): string {
+function sha256File(path: string): string {
 	return createHash("sha256").update(readFileSync(path)).digest("hex");
 }
 

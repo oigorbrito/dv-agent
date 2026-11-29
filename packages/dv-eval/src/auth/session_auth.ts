@@ -10,16 +10,16 @@ import { CredentialFileError, FileCredentialStore } from "./file_credential_stor
 import { resolveAuthPath } from "./subscription.ts";
 
 export type AuthLoginMode = "browser" | "api-key";
-export type AuthCheckStatus = "ready" | "not_ready" | "invalid";
+type AuthCheckStatus = "ready" | "not_ready" | "invalid";
 
-export interface AuthCheckResult {
+interface AuthCheckResult {
 	status: AuthCheckStatus;
 	provider: string;
 	authType?: "api_key" | "oauth" | "local_login";
 	reason?: string;
 }
 
-export interface CheckAuthOptions {
+interface CheckAuthOptions {
 	provider: string;
 	authPath?: string;
 	refresh?: boolean;
@@ -28,7 +28,7 @@ export interface CheckAuthOptions {
 	openAgy?: (options: { cwd: string; modelId: string; timeoutMs: number }) => Promise<{ close(): Promise<void> }>;
 }
 
-export interface LoginAuthOptions {
+interface LoginAuthOptions {
 	provider: string;
 	mode: AuthLoginMode;
 	authPath?: string;
@@ -37,7 +37,7 @@ export interface LoginAuthOptions {
 	checkAgy?: () => Promise<AuthCheckResult>;
 }
 
-export interface LoginAuthResult {
+interface LoginAuthResult {
 	provider: string;
 	mode: AuthLoginMode;
 	authPath?: string;

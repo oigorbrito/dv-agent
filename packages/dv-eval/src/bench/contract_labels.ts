@@ -51,7 +51,7 @@ export function benchContractId(models: readonly (string | undefined)[]): string
 	return models.some((m) => isAgyModelRef(m)) ? CONTRACT_V5_ID : CONTRACT_ID;
 }
 
-export interface ContractCheck {
+interface ContractCheck {
 	ok: boolean;
 	ids: string[];
 	problems: string[];

@@ -10,7 +10,7 @@ import { escapeMarkdownText, safeUrl } from "../packages/dv-eval/src/intake/mark
 
 const FEED_TIMEOUT_MS = 20_000;
 
-export interface IngestedItem {
+interface IngestedItem {
 	id: string;
 	canonical_url: string;
 	title: string;
@@ -22,7 +22,7 @@ export interface IngestedItem {
 	is_duplicate: boolean;
 }
 
-export interface IntakeReport {
+interface IntakeReport {
 	schema: "dv-external-intake-v1";
 	ingested_at: string;
 	date: string;
@@ -54,7 +54,7 @@ const ARXIV_QUERIES = ["coding agents", "harness", "context compaction", "reason
 // terminal-bench foi migrado para laude-institute/terminal-bench (o slug antigo responde 404).
 const GITHUB_REPOS = ["SWE-bench/SWE-bench", "laude-institute/terminal-bench"];
 
-export interface FeedStatus {
+interface FeedStatus {
 	source: "arxiv" | "github";
 	query: string;
 	url: string;
@@ -125,7 +125,7 @@ export function parseGitHubReleases(jsonText: string, repo: string): IngestedIte
 }
 
 /** Extrai IDs e URLs canônicos já conhecidos no repositório para deduplicação. */
-export function extractKnownIdentifiers(findingsDocPath: string, queueDir: string): Set<string> {
+function extractKnownIdentifiers(findingsDocPath: string, queueDir: string): Set<string> {
 	const known = new Set<string>();
 
 	if (existsSync(findingsDocPath)) {

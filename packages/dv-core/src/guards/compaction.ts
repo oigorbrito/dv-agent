@@ -4,9 +4,9 @@
 // Calibração por porte: a tabela abaixo é um PONTO DE PARTIDA, não um resultado. Modelos econômicos recebem regras
 // mais conservadoras (mantêm mais evidência). A calibração definitiva exige medir solve rate versus tokens no bench.
 
-export type ModelClass = "economy" | "standard" | "frontier";
+type ModelClass = "economy" | "standard" | "frontier";
 
-export interface CompactionRule {
+interface CompactionRule {
 	/** Quantas saídas de ferramenta mais recentes ficam intactas. */
 	keepRecentToolResults: number;
 	/** Limite de caracteres por saída antiga; acima disso a saída é reduzida (início + fim, com marcador). */
@@ -36,7 +36,7 @@ export function modelClassOf(modelId: string): ModelClass {
 	return "standard";
 }
 
-export interface CompactionStats {
+interface CompactionStats {
 	truncated: number;
 	charsBefore: number;
 	charsAfter: number;

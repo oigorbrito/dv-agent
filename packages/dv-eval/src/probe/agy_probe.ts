@@ -27,7 +27,7 @@ export const AGY_PROBE_MAX_TURNS = 3;
 /** Teto de tokens do probe inteiro (soma de totalTokens). Verificado entre turnos: o agy não aceita maxTokens. */
 export const AGY_PROBE_DEFAULT_MAX_TOKENS = 40_000;
 
-export interface AgyProbeTurn {
+interface AgyProbeTurn {
 	index: number;
 	stop_reason: string | null;
 	/** Objeto usage cru do session/prompt, só com números. Null se o turno falhou antes do resultado. */
@@ -39,7 +39,7 @@ export interface AgyProbeTurn {
 	error?: string;
 }
 
-export interface AgyProbeOptions {
+interface AgyProbeOptions {
 	modelId?: string;
 	turns: number;
 	/** Teto de tokens do probe (soma de totalTokens). Padrão AGY_PROBE_DEFAULT_MAX_TOKENS. */

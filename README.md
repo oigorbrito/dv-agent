@@ -3,7 +3,7 @@
 Workspace DV sobre o runtime Pi (`badlogic/pi-mono`) fixado em commit. Pacotes:
 
 - `contracts/` — contrato congelado `p1-run-accounting-v4` (cópia byte a byte; proveniência em `contracts/PROVENANCE.json`). Não editar.
-- `packages/runtime-pi/` — fonte vendorada de `pi-ai`, `pi-agent-core`, `pi-coding-agent` (+ `pi-schema`, `pi-telemetry`). Origem e tree-hash em `UPSTREAM_PIN.json`.
+- `packages/runtime-pi/` — fonte vendorada de `pi-ai`, `pi-agent-core` (+ `pi-schema`, `pi-telemetry`); `pi-coding-agent`, `pi-tui`, `pi-mcp` e `pi-codemode` foram removidos. Origem e tree-hash em `UPSTREAM_PIN.json`.
 - `packages/dv-core/` — ledger `dv-run-ledger-v2`, guards (doom loop, orçamento), router (políticas de degrau), **ferramentas de workspace** (`src/tools/`) e tabela de capacidades de transporte.
 - `packages/dv-eval/` — oráculo externo (`src/oracle/`), probe de capacidade GAP-6 (`src/probe/`), smoke runner (`src/smoke/`) e tarefa calibrada `calc-basic` (`tasks/`).
 - `scripts/dv-smoke.ts` — CLI do smoke end-to-end.
@@ -143,6 +143,6 @@ Modo `api-key` passa pelo gate de capacidade e para com `blocked` se o provedor 
 2. **Corte por orçamento é posterior à chamada.** Pode haver estouro de uma chamada; o ledger registra `exceeded`.
 3. **Chamada declarada sem resultado** é registrada como `not_executed` quando não há `toolResult`. O caminho do corte testado produz `error` (o loop devolve erro para a ferramenta abortada); o caminho `not_executed` ainda não tem teste dedicado.
 4. **Architect/editor** não tem evidência congelada que sustente vantagem; é contrato de decisão (`MECHANISM_AVAILABLE != MECHANISM_NECESSARY`).
-5. **`pi-coding-agent` vendorado, não compilado nem importado.**
+5. **`pi-coding-agent` não é vendorado nem usado.** Removido do repositório; nenhum arquivo próprio o importa (ver PR #30).
 6. **`run_bash` não é sandbox.** Denylist e cwd limitam o uso acidental, não um comando malicioso.
 7. **`reasoning` e `cache` em runs reais** dependem da tabela de transporte. Se um transporte expuser o campo só em alguns casos, a declaração pode estar errada e precisa de probe live.

@@ -72,7 +72,7 @@ export interface LadderOptions {
 }
 
 /** Soma do limite inferior de todos os degraus executados, incluindo os reprovados (regra c). */
-export function totalSpent(history: readonly Attempt[]): number {
+function totalSpent(history: readonly Attempt[]): number {
 	return history.reduce((sum, attempt) => sum + attempt.spent_lower_bound_usd, 0);
 }
 

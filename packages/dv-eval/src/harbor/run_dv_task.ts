@@ -77,6 +77,10 @@ export async function runDVTask(input: {
 	if (authMode !== "api-key" && authMode !== "subscription") {
 		throw new Error("DV_HARBOR_AUTH_MODE must be api-key or subscription");
 	}
+	// Mesma regra do benchmark (assertGovernance): sem cobrança por token, o teto de tokens é o único limite efetivo.
+	if (authMode === "subscription" && positiveNumber("DV_HARBOR_MAX_TOKENS") === undefined) {
+		throw new Error("DV_HARBOR_MAX_TOKENS é obrigatório com DV_HARBOR_AUTH_MODE=subscription");
+	}
 
 	const probesDir = required("DV_HARBOR_PROBES_DIR");
 	const approvedProbes = loadApprovedProbes(probesDir);

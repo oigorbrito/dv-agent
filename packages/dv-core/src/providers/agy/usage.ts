@@ -23,7 +23,7 @@ export interface AgyTurnUsage {
 	totalTokens: unknown;
 }
 
-export interface AgyUsageMapping {
+interface AgyUsageMapping {
 	usage: Usage;
 	/** Campos obrigatórios ausentes ou inválidos. Vazio = medição completa. */
 	missing: string[];

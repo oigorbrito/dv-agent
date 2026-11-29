@@ -200,3 +200,33 @@ test("fluxo completo: Agent com provider faux executa read_file -> edit_file -> 
 	assert.match(output, /^5/);
 	assert.ok(tool("edit_file"));
 });
+
+test("link quebrado apontando para fora da raiz: escrita é recusada e nada é criado fora", async () => {
+	const { root, outside, tool } = setup();
+	const target = join(outside, "novo-via-link.txt");
+	symlinkSync(target, join(root, "link"));
+	await expectViolation(call(tool("write_file"), { path: "link", content: "x" }), "path_traversal");
+	assert.equal(existsSync(target), false, "nenhum arquivo criado fora do workspace");
+});
+
+test("run_bash recusa criação de link simbólico (ln), inclusive com HOME expandido", async () => {
+	const { tool } = setup();
+	await assert.rejects(call(tool("run_bash"), { command: 'ln -s "$HOME/x" link' }), WorkspaceViolation);
+	await assert.rejects(call(tool("run_bash"), { command: "ln -s /tmp/x link" }), WorkspaceViolation);
+});
+
+test("run_bash não expõe variáveis sensíveis do processo pai (ex.: chaves de API)", async () => {
+	const { tool } = setup();
+	const previous = process.env.DV_TEST_API_KEY;
+	process.env.DV_TEST_API_KEY = "DV_TEST_SECRET_VALUE_456";
+	try {
+		const out = await call(tool("run_bash"), {
+			command: "node -e \"process.stdout.write(process.env.DV_TEST_API_KEY ?? 'ausente')\"",
+		});
+		assert.ok(out.includes("ausente"), `chave chegou ao comando do agente: ${out.slice(0, 120)}`);
+		assert.ok(!out.includes("DV_TEST_SECRET_VALUE_456"));
+	} finally {
+		if (previous === undefined) delete process.env.DV_TEST_API_KEY;
+		else process.env.DV_TEST_API_KEY = previous;
+	}
+});

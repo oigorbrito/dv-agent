@@ -6,7 +6,7 @@
 // O architect não recebe ferramentas, então seus passos ficam de fora da checagem de ferramentas.
 import type { BenchReport } from "./report.ts";
 
-export interface FreezeCheck {
+interface FreezeCheck {
 	problems: string[];
 	notes: string[];
 }

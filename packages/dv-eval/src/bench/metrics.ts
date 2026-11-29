@@ -10,7 +10,7 @@ export interface CurvePoint {
 	y: number;
 }
 
-export interface MetricResult {
+interface MetricResult {
 	value: number | null;
 	/** Motivo quando `value` é null (caso degenerado). Null quando há valor. */
 	reason: string | null;

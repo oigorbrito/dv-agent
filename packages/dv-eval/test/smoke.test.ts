@@ -159,7 +159,7 @@ test("subscription sem sessão no auth.json: parada blocked com instrução de l
 		opts("single", { authMode: "subscription", model: "anthropic/claude-sonnet-4-5", authPath: emptyAuth }),
 	);
 	assert.equal(summary.final_outcome, "blocked");
-	assert.match(summary.blocked_reason ?? "", /npx @earendil-works\/pi-ai@1\.6\.0 login anthropic/);
+	assert.match(summary.blocked_reason ?? "", /npx @earendil-works\/pi-ai@1\.7\.0 login anthropic/);
 	assert.equal(summary.steps.length, 0);
 });
 
@@ -202,7 +202,8 @@ test("doom_loop: repetição bloqueada, oráculo FAIL vira status doom_loop e o 
 		maxCostUsd: 1,
 		doomLoopMaxIdenticalConsecutive: 2,
 	});
-	assert.equal(run.status, "completed");
+	// Parada por doom loop: o status diz que o guard cortou. A promoção do ladder abaixo usa verification.status.
+	assert.equal(run.status, "halted_by_guard");
 	const oracle = await runOracle({
 		taskDir: TASK,
 		candidateDir: work,

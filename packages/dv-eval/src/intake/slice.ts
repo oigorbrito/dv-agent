@@ -1,7 +1,8 @@
 // Fatia externa congelada (manifesto dv-external-slice-manifest-v1): construção pelo intake_gate fail-closed,
 // verificação offline de integridade (hashes por arquivo, manifest_sha256 e dataset_sha256) e carregamento verificado.
 import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { findPackageRoot } from "../package_paths.ts";
 import {
 	computeDatasetSha256,
 	computeManifestSha256,
@@ -104,7 +105,12 @@ export function verifySliceManifest(manifestPath: string): SliceVerification {
 		const msg = err instanceof Error ? err.message : String(err);
 		return { ok: false, errors: [`manifesto ilegível: ${msg}`], tasksDir: join(base, SLICE_TASKS_DIR) };
 	}
-	const tasksDir = join(base, manifest.tasks_dir ?? SLICE_TASKS_DIR);
+	const tasksDirRel = manifest.tasks_dir ?? SLICE_TASKS_DIR;
+	const tasksDir = resolve(base, tasksDirRel);
+	// tasks_dir vem do próprio manifesto: sem isso, um caminho que sobe um nível lê tarefas de fora da fatia.
+	if (isAbsolute(tasksDirRel) || relative(base, tasksDir).startsWith("..")) {
+		errors.push(`tasks_dir fora da pasta do manifesto: ${tasksDirRel}`);
+	}
 	if (manifest.schema !== SLICE_SCHEMA) errors.push(`schema inesperado: ${String(manifest.schema)}`);
 	if (manifest.gate?.fail_closed !== true) errors.push("gate não declarado fail-closed");
 	if (!Array.isArray(manifest.tasks) || manifest.tasks.length === 0) {
@@ -158,11 +164,31 @@ export function verifySliceManifest(manifestPath: string): SliceVerification {
 	return { ok: errors.length === 0, errors, tasksDir, manifest };
 }
 
-/** Carrega o diretório de tarefas somente se a fatia passar na verificação de integridade. */
-export function loadVerifiedSlice(manifestPath: string): { tasksDir: string; manifest: SliceManifest } {
+/** Arquivo versionado com o dataset_sha256 de cada fatia, fixado fora do manifesto (relativo à raiz do repositório). */
+const SLICE_PINS_PATH = "experiments/p1/slice-pins-v1.json";
+
+/**
+ * Carrega o diretório de tarefas somente se a fatia passar na verificação de integridade E o dataset_sha256 bater com o
+ * pin registrado. A verificação do manifesto é auto-referenciada; o pin é o que a torna uma garantia.
+ */
+export function loadVerifiedSlice(
+	manifestPath: string,
+	options: { pinsPath?: string } = {},
+): { tasksDir: string; manifest: SliceManifest } {
 	const result = verifySliceManifest(manifestPath);
 	if (!result.ok || result.manifest === undefined) {
 		throw new Error(`fatia externa rejeitada (${manifestPath}): ${result.errors.join("; ")}`);
+	}
+	const pinsPath = options.pinsPath ?? join(findPackageRoot(import.meta.dirname), SLICE_PINS_PATH);
+	const pins = (JSON.parse(readFileSync(pinsPath, "utf8")) as { pins?: Record<string, string> }).pins ?? {};
+	const pinned = pins[result.manifest.slice_id];
+	if (pinned === undefined) {
+		throw new Error(`fatia sem pin em ${pinsPath}: ${result.manifest.slice_id}`);
+	}
+	if (pinned !== result.manifest.dataset_sha256) {
+		throw new Error(
+			`dataset_sha256 diverge do pin em ${pinsPath} para ${result.manifest.slice_id} (pin ${pinned.slice(0, 12)}…, manifesto ${result.manifest.dataset_sha256.slice(0, 12)}…)`,
+		);
 	}
 	return { tasksDir: result.tasksDir, manifest: result.manifest };
 }

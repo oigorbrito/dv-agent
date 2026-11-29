@@ -1,7 +1,7 @@
 // Testes offline do módulo de intake e gate de integridade de tarefas externas.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
@@ -663,6 +663,94 @@ test("fatia adulterada: dataset_sha256 ou manifest_sha256 editados no manifesto 
 			byManifest.errors.some((e) => e.includes("manifest_sha256 não confere")),
 			byManifest.errors.join(" | "),
 		);
+	} finally {
+		rmSync(tmp, { recursive: true, force: true });
+	}
+});
+
+/** Coloca um diretório real fora da tarefa e aponta um diretório intermediário da tarefa para ele. */
+function linkedTaskDir(tmp: string, id: string, field: "workspace_dir" | "oracle.dir"): string {
+	const taskDir = createMockTask(tmp, {
+		id,
+		workspaceFiles: { "calc.py": BROKEN_CALC },
+		oracleCheckPy: PASSING_CHECK_PY,
+		referencePatch: VALID_PATCH,
+	});
+	// Alvo real fora da tarefa: o gate precisa recusar pelo caminho, não por falta de patch de referência.
+	const outside = join(tmp, `${id}-outside`);
+	cpSync(join(taskDir, "workspace"), join(outside, "ws"), { recursive: true });
+	cpSync(join(taskDir, "oracle"), join(outside, "oracle-ext"), { recursive: true });
+	symlinkSync(outside, join(taskDir, "linkdir"));
+	const task = JSON.parse(readFileSync(join(taskDir, "task.json"), "utf8")) as ExternalTaskDefinition;
+	if (field === "workspace_dir") task.workspace_dir = "linkdir/ws";
+	else task.oracle.dir = "linkdir/oracle-ext";
+	writeFileSync(join(taskDir, "task.json"), `${JSON.stringify(task, null, 2)}\n`, "utf8");
+	return taskDir;
+}
+
+test("intake: workspace alcançado por diretório-link para fora da tarefa é rejeitado", async () => {
+	const tmp = mkdtempSync(join(tmpdir(), "dv-intake-linkws-"));
+	try {
+		const result = await validateTaskIntake(linkedTaskDir(tmp, "task-link-ws", "workspace_dir"));
+		assert.equal(result.ok, false, "workspace fora da tarefa não pode ser admitido");
+		assert.ok(
+			result.gate_errors.some((e) => e.includes("fora do diretório da tarefa")),
+			`Esperado erro de contenção, obtido: ${result.gate_errors.join("; ")}`,
+		);
+	} finally {
+		rmSync(tmp, { recursive: true, force: true });
+	}
+});
+
+test("intake: oráculo alcançado por diretório-link para fora da tarefa é rejeitado", async () => {
+	const tmp = mkdtempSync(join(tmpdir(), "dv-intake-linkor-"));
+	try {
+		const result = await validateTaskIntake(linkedTaskDir(tmp, "task-link-or", "oracle.dir"));
+		assert.equal(result.ok, false, "oráculo fora da tarefa não pode ser admitido");
+		assert.ok(
+			result.gate_errors.some((e) => e.includes("fora do diretório da tarefa")),
+			`Esperado erro de contenção, obtido: ${result.gate_errors.join("; ")}`,
+		);
+	} finally {
+		rmSync(tmp, { recursive: true, force: true });
+	}
+});
+
+test("intake: link simbólico como arquivo dentro do workspace é rejeitado", async () => {
+	const tmp = mkdtempSync(join(tmpdir(), "dv-intake-leaflink-"));
+	try {
+		const taskDir = createMockTask(tmp, {
+			id: "task-leaf-link",
+			workspaceFiles: { "calc.py": BROKEN_CALC },
+			oracleCheckPy: PASSING_CHECK_PY,
+			referencePatch: VALID_PATCH,
+		});
+		const secret = join(tmp, "secret.txt");
+		writeFileSync(secret, "fora", "utf8");
+		symlinkSync(secret, join(taskDir, "workspace", "leak.txt"));
+		const result = await validateTaskIntake(taskDir);
+		assert.equal(result.ok, false, "link simbólico no workspace não pode ser admitido");
+		assert.ok(
+			result.gate_errors.some((e) => e.startsWith("SYMLINK_LEAK_DETECTED")),
+			`Esperado erro de link simbólico, obtido: ${result.gate_errors.join("; ")}`,
+		);
+	} finally {
+		rmSync(tmp, { recursive: true, force: true });
+	}
+});
+
+test("aplicador de patch recusa link quebrado no caminho de escrita (não grava fora do destino)", () => {
+	const tmp = mkdtempSync(join(tmpdir(), "dv-patch-link-"));
+	try {
+		const target = join(tmp, "ws");
+		const outside = join(tmp, "outside", "pwned.txt");
+		mkdirSync(target);
+		mkdirSync(join(tmp, "outside"));
+		// Link quebrado para fora: existsSync é falso, então um teste só com existsSync deixaria passar.
+		symlinkSync(outside, join(target, "evil.txt"));
+		const patch = "--- /dev/null\n+++ b/evil.txt\n@@ -0,0 +1 @@\n+ATAQUE\n";
+		assert.throws(() => applyUnifiedDiff(patch, target), /symlink|link/i);
+		assert.equal(existsSync(outside), false, "nenhum arquivo gravado fora do destino");
 	} finally {
 		rmSync(tmp, { recursive: true, force: true });
 	}

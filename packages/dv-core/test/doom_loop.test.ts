@@ -67,7 +67,8 @@ test("run com repetição: ferramenta executa até o limite; o bloqueio para a r
 		doomLoopMaxIdenticalConsecutive: 3,
 	});
 
-	assert.equal(result.status, "completed");
+	// Parada por guard não é conclusão: o status precisa dizer que o guard cortou a execução.
+	assert.equal(result.status, "halted_by_guard");
 	assert.equal(executions, 3, "ferramenta executa somente até o limite de repetição");
 
 	const lines = readFileSync(ledgerPath, "utf8")

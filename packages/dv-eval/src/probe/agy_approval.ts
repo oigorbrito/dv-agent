@@ -3,7 +3,7 @@
 // Aprova só com: protocolVersion numérico, sem erro, troca de modelo não desconfirmada, usage completo e cache zero
 // em todos os turnos, com totalTokens = inputTokens + outputTokens.
 
-export interface AgyApproval {
+interface AgyApproval {
 	approved: boolean;
 	reasons: string[];
 }

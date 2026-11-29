@@ -11,17 +11,52 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { extractPythonSignals, type SourceFile } from "@dv-agent/core";
 
-export interface Partition {
+interface Partition {
 	calibration: readonly string[];
 	holdout: readonly string[];
 }
 
-/** Partição determinística: ordena os IDs e alterna. Índice par calibra; ímpar fica de holdout. */
+/**
+ * Partição registrada (ordem alfabética: índice par = calibração). Mudar esta lista exige nova calibração.
+ * Tarefa sem registro é recusada: alternar índices faria tarefas já calibradas trocarem de lado em silêncio.
+ */
+export const REGISTERED_CALIBRATION: readonly string[] = [
+	"easy-01-calc",
+	"easy-03-csv-normalizer",
+	"easy-05-slug-dedup",
+	"frontier-02-raft-consensus-sim",
+	"hard-01-mini-ini-ast",
+	"hard-03-mini-sql-engine",
+	"hard-05-bytecode-vm-gc",
+	"medium-02-interval-scheduler",
+	"medium-04-lru-ttl-cache",
+	"negative-01-contradictory-spec",
+];
+export const REGISTERED_HOLDOUT: readonly string[] = [
+	"easy-02-log-parser",
+	"easy-04-rle-codec",
+	"frontier-01-ssa-dominator-opt",
+	"frontier-03-incremental-type-infer",
+	"hard-02-wal-ledger-replay",
+	"hard-04-crdt-lww-map",
+	"medium-01-semver-resolver",
+	"medium-03-topo-build-planner",
+	"medium-05-rate-limiter-sliding",
+];
+
 export function partitionTaskIds(ids: readonly string[]): Partition {
-	const sorted = [...ids].sort();
+	const calibrationSet = new Set(REGISTERED_CALIBRATION);
+	const holdoutSet = new Set(REGISTERED_HOLDOUT);
+	const unregistered = [...new Set(ids)].filter((id) => !calibrationSet.has(id) && !holdoutSet.has(id)).sort();
+	if (unregistered.length > 0) {
+		throw new Error(
+			`tarefas sem partição registrada: ${unregistered.join(", ")} (registrar exige nova calibração em routing_calibration.ts)`,
+		);
+	}
+	const present = new Set(ids);
 	return {
-		calibration: sorted.filter((_, i) => i % 2 === 0),
-		holdout: sorted.filter((_, i) => i % 2 === 1),
+		calibration: REGISTERED_CALIBRATION.filter((id) => present.has(id)).sort(),
+		holdout: REGISTERED_HOLDOUT.filter((id) => present.has(id)).sort(),
 	};
 }
 
@@ -41,7 +76,7 @@ export const CALIBRATION_EVIDENCE: readonly { task_id: string; rung0_passes: num
 /** Limiar calibrado committed. Deve ser igual a calibrateFromCorpus().threshold (teste garante). */
 export const CALIBRATED_STRONG_FROM_DEPTH: number | null = null;
 
-export interface Sample {
+interface Sample {
 	task_id: string;
 	import_depth: number;
 	needs_strong: boolean;
@@ -72,7 +107,7 @@ export function calibrateStrongFromDepth(samples: readonly Sample[]): number | n
 }
 
 /** Lê os arquivos de um workspace (sem __pycache__), com caminhos relativos e `/` como separador. */
-export function readWorkspaceFiles(workspaceDir: string): SourceFile[] {
+function readWorkspaceFiles(workspaceDir: string): SourceFile[] {
 	const out: SourceFile[] = [];
 	const walk = (dir: string): void => {
 		for (const name of readdirSync(dir).sort()) {

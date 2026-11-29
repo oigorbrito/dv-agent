@@ -4,9 +4,13 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "../packages/dv-eval/src/cli/args.ts";
+import { fetchWithTimeout } from "../packages/dv-eval/src/intake/http.ts";
 import { validateTasksBatch } from "../packages/dv-eval/src/intake/intake_gate.ts";
+import { escapeMarkdownText, safeUrl } from "../packages/dv-eval/src/intake/markdown.ts";
 
-export interface IngestedItem {
+const FEED_TIMEOUT_MS = 20_000;
+
+interface IngestedItem {
 	id: string;
 	canonical_url: string;
 	title: string;
@@ -18,7 +22,7 @@ export interface IngestedItem {
 	is_duplicate: boolean;
 }
 
-export interface IntakeReport {
+interface IntakeReport {
 	schema: "dv-external-intake-v1";
 	ingested_at: string;
 	date: string;
@@ -50,7 +54,7 @@ const ARXIV_QUERIES = ["coding agents", "harness", "context compaction", "reason
 // terminal-bench foi migrado para laude-institute/terminal-bench (o slug antigo responde 404).
 const GITHUB_REPOS = ["SWE-bench/SWE-bench", "laude-institute/terminal-bench"];
 
-export interface FeedStatus {
+interface FeedStatus {
 	source: "arxiv" | "github";
 	query: string;
 	url: string;
@@ -121,7 +125,7 @@ export function parseGitHubReleases(jsonText: string, repo: string): IngestedIte
 }
 
 /** Extrai IDs e URLs canônicos já conhecidos no repositório para deduplicação. */
-export function extractKnownIdentifiers(findingsDocPath: string, queueDir: string): Set<string> {
+function extractKnownIdentifiers(findingsDocPath: string, queueDir: string): Set<string> {
 	const known = new Set<string>();
 
 	if (existsSync(findingsDocPath)) {
@@ -164,10 +168,14 @@ export function updateFindingsDocument(docPath: string, items: IngestedItem[], r
 
 	const newRows = items
 		.map((it) => {
-			const authors = it.authors.length > 0 ? it.authors.slice(0, 2).join(", ") : "Autores não listados";
-			const cleanTitle = it.title.replace(/\|/g, "\\|");
+			// Texto de fonte externa é escapado; a URL só vai ao documento com esquema http(s) (ver intake/markdown.ts).
+			const authors =
+				it.authors.length > 0 ? it.authors.slice(0, 2).map(escapeMarkdownText).join(", ") : "Autores não listados";
+			const cleanTitle = escapeMarkdownText(it.title);
+			const url = safeUrl(it.canonical_url);
+			const link = url === null ? "URL inválida" : `[link](${url})`;
 			const flag = it.is_duplicate ? "Já registrado" : "Novo (E0/UNTESTED)";
-			return `| ${it.id} | ${authors} — *${cleanTitle}* | ${it.published_at.slice(0, 10) || it.query} | [link](${it.canonical_url}) | ${flag} |`;
+			return `| ${escapeMarkdownText(it.id)} | ${authors} — *${cleanTitle}* | ${escapeMarkdownText(it.published_at.slice(0, 10) || it.query)} | ${link} | ${flag} |`;
 		})
 		.join("\n");
 
@@ -204,7 +212,14 @@ export function updateFindingsDocument(docPath: string, items: IngestedItem[], r
 }
 
 async function main(): Promise<void> {
-	const args = parseArgs(process.argv.slice(2));
+	const args = parseArgs(process.argv.slice(2), [
+		"offline-fixture",
+		"live-feeds",
+		"run-gate",
+		"tasks-dir",
+		"outdir",
+		"findings-doc",
+	]);
 	const text = (name: string): string | undefined => {
 		const val = args.get(name);
 		return typeof val === "string" ? val : undefined;
@@ -263,7 +278,8 @@ async function main(): Promise<void> {
 			const status: FeedStatus = { source, query, url, ok: false, http_status: null, items: 0 };
 			feeds.push(status);
 			try {
-				const res = await fetch(url, { headers });
+				// Prazo por consulta: um feed sem resposta não pode travar a ingestão inteira.
+				const res = await fetchWithTimeout(url, headers, FEED_TIMEOUT_MS);
 				status.http_status = res.status;
 				if (!res.ok) {
 					status.error = `HTTP ${res.status}`;

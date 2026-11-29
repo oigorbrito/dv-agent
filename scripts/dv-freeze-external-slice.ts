@@ -2,7 +2,7 @@
 // Exemplo: node scripts/dv-freeze-external-slice.ts --slice-dir experiments/p1/external-terminal-bench-slice-v1
 // Saída: experiments/p1/external-terminal-bench-slice-v1.json (dataset_sha256, tarefas, proveniência).
 // Códigos de saída: 0 congelada; 1 erro de uso ou tarefa bloqueada pelo gate (nada é gravado).
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { parseArgs } from "../packages/dv-eval/src/cli/args.ts";
 import {
@@ -14,7 +14,7 @@ import {
 
 let args: Map<string, string | true>;
 try {
-	args = parseArgs(process.argv.slice(2), ["slice-dir", "manifest"]);
+	args = parseArgs(process.argv.slice(2), ["slice-dir", "manifest", "force"]);
 } catch (error) {
 	console.error(`erro: ${error instanceof Error ? error.message : String(error)}`);
 	process.exit(1);
@@ -39,6 +39,11 @@ try {
 		tasksDirRelative: relative(dirname(manifestPath), tasksDir).split("\\").join("/"),
 		provenance,
 	});
+	// Fatia congelada não muda em silêncio: manifesto existente só é substituído com conteúdo idêntico ou com --force.
+	const serialized = `${JSON.stringify(manifest, null, 2)}\n`;
+	if (existsSync(manifestPath) && args.get("force") !== true && readFileSync(manifestPath, "utf8") !== serialized) {
+		throw new Error(`manifesto já existe com conteúdo diferente (${manifestPath}); congelar de novo exige --force`);
+	}
 	writeSliceManifest(manifestPath, manifest);
 	console.log(`ok: ${manifest.tasks.length} tarefa(s) congeladas em ${manifestPath}`);
 	console.log(`dataset_sha256: ${manifest.dataset_sha256}`);

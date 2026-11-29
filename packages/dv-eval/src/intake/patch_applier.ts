@@ -109,10 +109,18 @@ export function applyUnifiedDiff(diffText: string, targetDir: string): void {
 		}
 
 		// Rejeita symlinks no caminho de escrita, inclusive o próprio arquivo-alvo.
+		// lstat direto: existsSync é falso para link quebrado e deixaria a escrita seguir o link para fora.
 		let cursor = root;
 		for (const segment of relativeTarget.split(sep)) {
 			cursor = join(cursor, segment);
-			if (existsSync(cursor) && lstatSync(cursor).isSymbolicLink()) {
+			let stat: ReturnType<typeof lstatSync>;
+			try {
+				stat = lstatSync(cursor);
+			} catch (error) {
+				if ((error as NodeJS.ErrnoException).code === "ENOENT") break; // nada abaixo de um caminho inexistente existe
+				throw error;
+			}
+			if (stat.isSymbolicLink()) {
 				throw new Error(`Symlink não permitido no caminho do patch: ${targetRel}`);
 			}
 		}

@@ -121,6 +121,17 @@ function startProtocolReader(): void {
 	});
 }
 
+const DEFAULT_TOOL_TIMEOUT_MS = 120_000;
+
+/** Espera máxima por uma resposta do adaptador. Sem limite, uma resposta perdida deixava a execução parada para sempre. */
+function toolTimeoutMs(name: ToolName, arguments_: Record<string, unknown>): number {
+	const configured = Number(process.env.DV_HARBOR_TOOL_TIMEOUT_MS);
+	const base = Number.isInteger(configured) && configured > 0 ? configured : DEFAULT_TOOL_TIMEOUT_MS;
+	// run_bash pode legitimamente durar o timeout pedido: a espera cobre o comando inteiro.
+	const requested = name === "run_bash" && typeof arguments_.timeout_ms === "number" ? arguments_.timeout_ms : 0;
+	return base + requested;
+}
+
 function request(
 	name: ToolName,
 	arguments_: Record<string, unknown>,
@@ -128,7 +139,21 @@ function request(
 	if (closed) return Promise.reject(new Error("Harbor bridge is closed"));
 	const id = randomUUID();
 	return new Promise((resolve, reject) => {
-		pending.set(id, { resolve, reject });
+		const timeoutMs = toolTimeoutMs(name, arguments_);
+		const timer = setTimeout(() => {
+			if (!pending.delete(id)) return;
+			reject(new Error(`adaptador Harbor não respondeu a ${name} em ${timeoutMs} ms`));
+		}, timeoutMs);
+		pending.set(id, {
+			resolve: (value) => {
+				clearTimeout(timer);
+				resolve(value);
+			},
+			reject: (error) => {
+				clearTimeout(timer);
+				reject(error);
+			},
+		});
 		try {
 			process.stdout.write(
 				JSON.stringify({

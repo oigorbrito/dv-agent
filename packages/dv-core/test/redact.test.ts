@@ -80,3 +80,14 @@ test("credenciais reais continuam redigidas: sk-ant-..., Bearer ..., literal ent
 	assert.equal(redactText("password: 'hunter22hunter'"), "password: [REDACTED]");
 	assert.equal(redactText("token=supersecretvalue123"), "token=[REDACTED]");
 });
+
+test("redação: chaves do Groq e variáveis *_API_KEY=valor não vazam para o ledger", () => {
+	// Valores fictícios no formato dos provedores usados pelo projeto (gsk_ é o prefixo de chaves Groq).
+	const groqBare = "gsk_FAKEFAKEFAKEFAKEFAKEFAKEFAKE";
+	const groqEnv = "GROQ_API_KEY=gsk_FAKEFAKEFAKEFAKEFAKEFAKEFAKE";
+	assert.ok(!redactText(`saida: ${groqBare} fim`).includes("FAKEFAKE"), "chave Groq solta vazou");
+	assert.ok(!redactText(`saida: ${groqEnv} fim`).includes("FAKEFAKE"), "variável GROQ_API_KEY vazou");
+	// Contador de uso não é credencial: total_tokens e max_tokens continuam intactos.
+	assert.equal(redactText("total_tokens = 1234567890"), "total_tokens = 1234567890");
+	assert.equal(redactText("max_tokens=20000000000"), "max_tokens=20000000000");
+});

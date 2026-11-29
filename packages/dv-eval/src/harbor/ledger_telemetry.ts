@@ -1,4 +1,4 @@
-export interface HarborLedgerTelemetry {
+interface HarborLedgerTelemetry {
 	inputTokens?: number;
 	outputTokens?: number;
 	cacheTokens?: number;

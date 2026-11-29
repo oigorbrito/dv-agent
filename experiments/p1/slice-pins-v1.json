@@ -1,0 +1,8 @@
+{
+  "schema": "dv-slice-pins-v1",
+  "note": "dataset_sha256 de cada fatia congelada, fixado fora do manifesto. Mudar um pin exige revisão (PR).",
+  "pins": {
+    "external-terminal-bench-slice-v1": "4678226546db5368292114d104854e8cfcb9781fe7bfa7dc79f9a13aa64297e6",
+    "external-terminal-bench-slice-v2": "86d1d082fa2ebbf010440bed9a0f4aa7d786884e2d094a8a395ad8ce5dc0df5a"
+  }
+}

@@ -12,7 +12,7 @@
 //   --routing-history-partition calibration|train (obrigatória quando há routing history)
 //   --max-tokens N (teto de tokens por execução, somado entre degraus; obrigatório em subscription)  --max-cost USD (padrão 0.05)
 //   --editor-max-turns N  --editor-max-output-tokens N (tetos do papel editor; padrão EDITOR_LIMITS)
-//   --repeats N (réplicas independentes por célula, em rep-0..rep-N-1; padrão 1)  --temperature T (>= 0; só vai a modelos que suportam)
+//   --repeats N (réplicas independentes por célula, em rep-0..rep-N-1; padrão 1)  --min-trials M (mínimo de réplicas por tarefa; padrão 5, regra de leaderboard; use 1 só para exploração)  --temperature T (>= 0; só vai a modelos que suportam)
 //   --compaction off|by_model (compactação intra-degrau por porte de modelo; padrão off)
 //   --outdir DIR (padrão runs/bench-<timestamp>)
 //   --external-slice MANIFEST.json (fatia externa congelada por scripts/dv-freeze-external-slice.ts; verifica a integridade antes; exclusiva com --corpus)
@@ -57,6 +57,7 @@ const ALLOWED_FLAGS = [
 	"editor-max-turns",
 	"editor-max-output-tokens",
 	"repeats",
+	"min-trials",
 	"temperature",
 	"outdir",
 	"corpus",
@@ -123,6 +124,7 @@ const maxTokens = positive("max-tokens", undefined);
 const editorTurns = positive("editor-max-turns", undefined);
 const editorOutput = positive("editor-max-output-tokens", undefined);
 const repeats = positive("repeats", undefined);
+const minTrials = positive("min-trials", 5);
 const temperatureText = text("temperature");
 const temperature = temperatureText === undefined ? undefined : Number(temperatureText);
 if (temperature !== undefined && (!Number.isFinite(temperature) || temperature < 0)) {
@@ -185,6 +187,7 @@ const options: BenchOptions = {
 		: { routingHistoryPartition: text("routing-history-partition") as "calibration" | "train" }),
 	...(maxTokens === undefined ? {} : { maxTokens }),
 	...(repeats === undefined ? {} : { repeats }),
+	...(minTrials === undefined ? {} : { minRepeats: minTrials }),
 	...(temperature === undefined ? {} : { temperature }),
 	...(editorTurns === undefined && editorOutput === undefined
 		? {}

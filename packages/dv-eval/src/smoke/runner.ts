@@ -46,8 +46,9 @@ import type { StreamFn } from "@earendil-works/pi-agent-core";
 import type { AssistantMessage, Model } from "@earendil-works/pi-ai";
 import { openLiveSession } from "../auth/live_session.ts";
 import { resolveAuthPath } from "../auth/subscription.ts";
+import { WORKSPACE_SNAPSHOT_DIR } from "../bench/regrade.ts";
 import { assertNoRoutingHistoryLeakage, loadRoutingHistory } from "../bench/routing_history.ts";
-import { hashTree, loadTask, type OracleResult, runOracle } from "../oracle/verifier.ts";
+import { copyCandidate, hashTree, loadTask, type OracleResult, runOracle } from "../oracle/verifier.ts";
 import { findPackageRoot } from "../package_paths.ts";
 import { loadApprovedProbes } from "../probe/provider_probe.ts";
 import { readLedgerMetrics } from "./ledger_metrics.ts";
@@ -68,7 +69,7 @@ export const EDITOR_FINISH_HINT =
 	"Assim que os testes locais passarem, responda imediatamente sem chamar novas ferramentas.";
 
 /** Repassa a temperatura ao stream. O adaptador só a envia quando o modelo suporta (compat.supportsTemperature). */
-export function withTemperature(streamFn: StreamFn, temperature: number | undefined): StreamFn {
+function withTemperature(streamFn: StreamFn, temperature: number | undefined): StreamFn {
 	if (temperature === undefined) return streamFn;
 	return (model, context, options) => streamFn(model, context, { ...options, temperature });
 }
@@ -106,7 +107,7 @@ export interface SmokeOptions {
 	contractId?: string;
 }
 
-export interface StepRecord {
+interface StepRecord {
 	step: number;
 	rung: number;
 	role: string;
@@ -131,7 +132,7 @@ export interface StepRecord {
 	plan_from_architect: boolean;
 }
 
-export interface SmokeSummary {
+interface SmokeSummary {
 	schema: "dv-smoke-summary-v1";
 	task_id: string;
 	policy: PolicyName;
@@ -186,23 +187,28 @@ const ANTHROPIC_LADDER_MODELS: Readonly<Record<string, string>> = {
 	"opus 5.5": "anthropic/claude-opus-5-5",
 };
 
+/** Busca só chaves próprias da tabela: `toString`, `constructor` etc. herdam de Object.prototype e não são aliases. */
+function ladderAlias(key: string): string | undefined {
+	return Object.hasOwn(ANTHROPIC_LADDER_MODELS, key) ? ANTHROPIC_LADDER_MODELS[key] : undefined;
+}
+
 export function parseLadderModel(text: string): ModelRef {
 	const trimmed = text.trim();
 	const colon = trimmed.lastIndexOf(":");
 	if (colon > 0) {
 		const prefix = trimmed.slice(0, colon).trim().toLowerCase();
 		const effortCandidate = trimmed.slice(colon + 1).toLowerCase();
-		if (ANTHROPIC_LADDER_MODELS[prefix] !== undefined) {
+		const aliasWithEffort = ladderAlias(prefix);
+		if (aliasWithEffort !== undefined) {
 			if (!VALID_EFFORTS.has(effortCandidate)) {
 				throw new Error(
 					`effort inválido: "${trimmed.slice(colon + 1)}" em ${text} (deve ser low, medium, high ou xhigh)`,
 				);
 			}
-			return parseModelRef(`${ANTHROPIC_LADDER_MODELS[prefix]}:${effortCandidate}`);
+			return parseModelRef(`${aliasWithEffort}:${effortCandidate}`);
 		}
 	}
-	const alias = ANTHROPIC_LADDER_MODELS[trimmed.toLowerCase()];
-	return parseModelRef(alias ?? trimmed);
+	return parseModelRef(ladderAlias(trimmed.toLowerCase()) ?? trimmed);
 }
 
 /** Política e modelos por papel. Em offline, o id do modelo escolhe o roteiro faux. */
@@ -480,6 +486,9 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeSummary> {
 						ledgerPath: run.ledgerPath,
 						expectedOracleHashes,
 					});
+			// Snapshot do workspace final, sem symlinks: permite reavaliar o degrau com um oráculo novo (regrade).
+			mkdirSync(stepDir, { recursive: true });
+			copyCandidate(workspace, join(stepDir, WORKSPACE_SNAPSHOT_DIR));
 			const verification: Attempt["verification"] = oracle?.verification ?? null;
 			attempts.push({
 				rung: decision.rung,

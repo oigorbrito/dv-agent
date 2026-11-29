@@ -57,6 +57,8 @@ export interface BenchOptions {
 	editorLimits?: RoleLimits;
 	/** Réplicas independentes de cada célula (tarefa x política). Padrão: 1. */
 	repeats?: number;
+	/** Mínimo de réplicas por tarefa. Padrão 1 (exploração); o CLI de leaderboard usa 5. */
+	minRepeats?: number;
 	/** Temperatura de amostragem. Só é enviada aos modelos que suportam (ver temperatureNotes). */
 	temperature?: number;
 	outdir: string;
@@ -76,7 +78,7 @@ export class ConformanceFailure extends Error {
 	}
 }
 
-export function sha256File(path: string): string {
+function sha256File(path: string): string {
 	return createHash("sha256").update(readFileSync(path)).digest("hex");
 }
 
@@ -89,6 +91,12 @@ export function assertGovernance(options: BenchOptions): void {
 	}
 	const repeats = options.repeats ?? 1;
 	if (!Number.isInteger(repeats) || repeats < 1) throw new Error(`--repeats deve ser inteiro >= 1: ${repeats}`);
+	const minRepeats = options.minRepeats ?? 1;
+	if (repeats < minRepeats) {
+		throw new Error(
+			`--repeats ${repeats} abaixo do mínimo de ${minRepeats} trials por tarefa (regra de leaderboard: >= 5; para exploração, passe --min-trials 1)`,
+		);
+	}
 	const outdir = resolve(options.outdir);
 	if (existsSync(outdir) && readdirSync(outdir).length > 0) {
 		throw new Error(

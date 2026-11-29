@@ -25,6 +25,9 @@ test("porte: modelos econômicos, padrão e fronteira pelo identificador", () =>
 	assert.equal(modelClassOf("claude-opus-4-6-thinking"), "frontier");
 	assert.equal(modelClassOf("gemini-3.8-flash-high"), "frontier");
 	assert.equal(modelClassOf("dv-cheap"), "standard", "desconhecido cai no padrão, não no extremo");
+	// Decisão registrada: luna e sol são fronteira, igual ao scaffold (ver scaffold.ts).
+	assert.equal(modelClassOf("gpt-6.1-luna"), "frontier");
+	assert.equal(modelClassOf("gpt-6.1-sol"), "frontier");
 });
 
 test("truncateText: mantém início e fim, marca o número de caracteres omitidos, respeita o limite", () => {
@@ -171,4 +174,12 @@ test("efeito no contexto real: fronteira com compaction by_model envia contexto 
 	assert.match(on.ledger, /"harness_variant":"b0_compaction\+compaction:frontier"/);
 	assert.equal(off.report.status === "FAIL", false, off.report.violations.join("; "));
 	assert.equal(on.report.status === "FAIL", false, on.report.violations.join("; "));
+});
+
+test("compactação: corte de texto não separa par substituto (emoji)", () => {
+	// maxChars 10 => cabeça de 7 unidades UTF-16: a 7ª cai no meio do primeiro emoji.
+	const text = `${"a".repeat(6)}${"😀".repeat(20)}`;
+	const cut = truncateText(text, 10);
+	const lone = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+	assert.equal(lone.test(cut), false, `surrogate isolado no corte: ${JSON.stringify(cut.slice(0, 20))}`);
 });

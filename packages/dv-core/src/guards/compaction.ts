@@ -4,9 +4,9 @@
 // Calibração por porte: a tabela abaixo é um PONTO DE PARTIDA, não um resultado. Modelos econômicos recebem regras
 // mais conservadoras (mantêm mais evidência). A calibração definitiva exige medir solve rate versus tokens no bench.
 
-export type ModelClass = "economy" | "standard" | "frontier";
+type ModelClass = "economy" | "standard" | "frontier";
 
-export interface CompactionRule {
+interface CompactionRule {
 	/** Quantas saídas de ferramenta mais recentes ficam intactas. */
 	keepRecentToolResults: number;
 	/** Limite de caracteres por saída antiga; acima disso a saída é reduzida (início + fim, com marcador). */
@@ -26,8 +26,9 @@ export function modelClassOf(modelId: string): ModelClass {
 	const tokens = new Set(id.split(/[^a-z0-9]+/));
 	if (["haiku", "lite", "mini", "nano"].some((t) => tokens.has(t)) || (tokens.has("flash") && tokens.has("low")))
 		return "economy";
+	// luna e sol: fronteira (decisão registrada). Mantém alinhado com scaffold.ts.
 	if (
-		["opus", "luna"].some((t) => tokens.has(t)) ||
+		["opus", "luna", "sol"].some((t) => tokens.has(t)) ||
 		(tokens.has("flash") && tokens.has("high")) ||
 		id.includes("gpt-5")
 	)
@@ -35,7 +36,7 @@ export function modelClassOf(modelId: string): ModelClass {
 	return "standard";
 }
 
-export interface CompactionStats {
+interface CompactionStats {
 	truncated: number;
 	charsBefore: number;
 	charsAfter: number;
@@ -56,9 +57,22 @@ const isToolResult = (message: unknown): message is ToolResultLike & { content: 
 export function truncateText(text: string, maxChars: number): string {
 	if (text.length <= maxChars) return text;
 	const head = Math.floor(maxChars * 0.7);
-	const tail = maxChars - head;
-	const omitted = text.length - head - tail;
-	return `${text.slice(0, head)}\n[... ${omitted} caracteres omitidos pela compactação ...]\n${text.slice(text.length - tail)}`;
+	const tailLength = maxChars - head;
+	// Corte por unidade UTF-16: sem ajuste, a fronteira pode separar um par substituto (emoji), gerando texto inválido.
+	let headEnd = head;
+	if (headEnd > 0 && isHighSurrogate(text.charCodeAt(headEnd - 1))) headEnd -= 1;
+	let tailStart = text.length - tailLength;
+	if (tailStart < text.length && isLowSurrogate(text.charCodeAt(tailStart))) tailStart += 1;
+	const omitted = tailStart - headEnd;
+	return `${text.slice(0, headEnd)}\n[... ${omitted} caracteres omitidos pela compactação ...]\n${text.slice(tailStart)}`;
+}
+
+function isHighSurrogate(code: number): boolean {
+	return code >= 0xd800 && code <= 0xdbff;
+}
+
+function isLowSurrogate(code: number): boolean {
+	return code >= 0xdc00 && code <= 0xdfff;
 }
 
 /**

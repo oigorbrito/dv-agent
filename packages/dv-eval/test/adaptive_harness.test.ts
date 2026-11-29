@@ -81,7 +81,8 @@ test("classificação de porte: identifica degraus leves e fronteira conforme pa
 	assert.equal(classifyModelTier("claude-haiku-5-5"), "light");
 	assert.equal(classifyModelTier("gemini-2.5-flash"), "light");
 	assert.equal(classifyModelTier("gpt-4o-mini"), "light");
-	assert.equal(classifyModelTier("luna-base"), "light");
+	// luna virou fronteira: decisão de porte única (util/model_tier.ts), antes era leve no scaffold.
+	assert.equal(classifyModelTier("luna-base"), "frontier");
 	assert.equal(classifyModelTier("faux-cheap"), "light");
 
 	// Fronteira
@@ -90,6 +91,7 @@ test("classificação de porte: identifica degraus leves e fronteira conforme pa
 	assert.equal(classifyModelTier("gemini-3.8-terra"), "frontier");
 	assert.equal(classifyModelTier("astra-coder-1"), "frontier");
 	assert.equal(classifyModelTier("faux-strong"), "frontier");
+	assert.equal(classifyModelTier("gpt-6.1-sol"), "frontier");
 });
 
 test("scaffold: uniform fornece 4 ferramentas e prompt padrão para todos os portes", () => {

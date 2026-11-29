@@ -10,6 +10,7 @@ import {
 	readdirSync,
 	readFileSync,
 	readlinkSync,
+	realpathSync,
 	rmSync,
 	writeFileSync,
 } from "node:fs";
@@ -190,6 +191,16 @@ export async function validateTaskIntake(taskDir: string): Promise<IntakeGateRes
 	};
 	if (!within(taskDirReal, workspaceDir) || !within(taskDirReal, oracleDir)) {
 		gateErrors.push("SCHEMA_VIOLATION: workspace_dir e oracle.dir devem permanecer dentro do diretório da tarefa");
+	}
+	// Checagem por string não vê diretório intermediário que é link: o caminho real precisa ficar dentro da tarefa.
+	const taskReal = realpathSync(taskDirReal);
+	for (const [label, path] of [
+		["workspace_dir", workspaceDir],
+		["oracle.dir", oracleDir],
+	] as const) {
+		if (existsSync(path) && !within(taskReal, realpathSync(path))) {
+			gateErrors.push(`SCHEMA_VIOLATION: ${label} resolve para fora do diretório da tarefa (link no caminho)`);
+		}
 	}
 	if (!existsSync(workspaceDir) || !lstatSync(workspaceDir).isDirectory()) {
 		gateErrors.push(`SCHEMA_VIOLATION: workspace ausente ou inválido: ${workspaceDir}`);

@@ -25,7 +25,7 @@ function listFiles(root: string): FixtureFile[] {
 }
 
 /** Bytes por chamada run_bash no modo bash-only. Mantém cada linha de comando abaixo do limite do cmd.exe (8191). */
-export const BASH_WRITE_CHUNK_BYTES = 2048;
+const BASH_WRITE_CHUNK_BYTES = 2048;
 
 /**
  * Grava um arquivo só com run_bash, em blocos de BASH_WRITE_CHUNK_BYTES (a primeira chamada grava, as seguintes

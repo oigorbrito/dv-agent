@@ -54,6 +54,8 @@ export interface GroupRow {
 	runs: number;
 	solved: number;
 	solve_rate: number | null;
+	/** Erro padrão da taxa de resolução agrupado por tarefa (média das taxas por tarefa). Null com menos de 2 tarefas. */
+	solve_rate_se: number | null;
 	/** Intervalo de confiança de Wilson 95% (z=1,96) sobre solved/runs. Null sem execuções. */
 	ci_95_low: number | null;
 	ci_95_high: number | null;
@@ -120,6 +122,26 @@ export function aggregate(
 	return rows;
 }
 
+/**
+ * Erro padrão da taxa de resolução por tarefa: média das taxas por tarefa, com variância amostral sobre T tarefas.
+ * Trials da mesma tarefa são correlacionados; tratá-los como independentes subestima a incerteza.
+ */
+export function taskClusteredSe(runs: readonly RunRecord[]): number | null {
+	const byTask = new Map<string, { n: number; solved: number }>();
+	for (const r of runs) {
+		const t = byTask.get(r.task_id) ?? { n: 0, solved: 0 };
+		t.n += 1;
+		if (r.solved) t.solved += 1;
+		byTask.set(r.task_id, t);
+	}
+	const rates = [...byTask.values()].map((t) => t.solved / t.n);
+	const T = rates.length;
+	if (T < 2) return null;
+	const mean = rates.reduce((acc, x) => acc + x, 0) / T;
+	const variance = rates.reduce((acc, x) => acc + (x - mean) ** 2, 0) / (T - 1);
+	return round4(Math.sqrt(variance / T));
+}
+
 function groupRow(policy: PolicyName, tier: CorpusTier | "all", runs: readonly RunRecord[]): GroupRow {
 	const steps = runs.flatMap((r) => r.steps);
 	const sum = (pick: (m: LedgerMetrics) => number): number => steps.reduce((acc, s) => acc + pick(s.metrics), 0);
@@ -141,6 +163,7 @@ function groupRow(policy: PolicyName, tier: CorpusTier | "all", runs: readonly R
 		runs: runs.length,
 		solved,
 		solve_rate: runs.length === 0 ? null : round4(solved / runs.length),
+		solve_rate_se: taskClusteredSe(runs),
 		ci_95_low: ci === null ? null : round4(ci.low),
 		ci_95_high: ci === null ? null : round4(ci.high),
 		escalation_rate:
@@ -272,7 +295,7 @@ export function renderMarkdown(report: BenchReport): string {
 	}
 	lines.push("", "## Tabela por política e tier", "");
 	const headers = COLUMNS.map(String);
-	headers.splice(COLUMNS.indexOf("solve_rate") + 1, 0, "ci_95");
+	headers.splice(COLUMNS.indexOf("solve_rate") + 1, 0, "ci_95", "se_tarefa");
 	headers.push("pass^k");
 	lines.push(`| ${headers.join(" | ")} |`, `| ${headers.map(() => "---").join(" | ")} |`);
 	for (const row of report.rows) {
@@ -290,7 +313,7 @@ export function renderMarkdown(report: BenchReport): string {
 		if (row.budget_exceeded_runs > 0 && row.telemetry_status === "MEASURED") {
 			cells[tokensIdx] = `${cells[tokensIdx]} †`;
 		}
-		cells.splice(COLUMNS.indexOf("solve_rate") + 1, 0, ciCell(row));
+		cells.splice(COLUMNS.indexOf("solve_rate") + 1, 0, ciCell(row), seCell(row));
 		lines.push(`| ${[...cells, `${row.pass_all}/${row.tasks}`].join(" | ")} |`);
 	}
 	lines.push(
@@ -299,6 +322,7 @@ export function renderMarkdown(report: BenchReport): string {
 		"`ceiling_status` unverifiable = teto de custo não verificável; a conformidade então fica INCONCLUSIVE (contract v4, regra c).",
 		"† tokens_total inclui a chamada que cruzou o teto de tokens/custo no grupo (budget_exceeded); nenhuma chamada posterior é enviada.",
 		"ci_95 = intervalo de Wilson 95% (z=1,96) sobre solved/runs. Com n pequeno o intervalo é largo por construção.",
+		"se_tarefa = erro padrão da taxa agrupado por tarefa (média das taxas por tarefa). Trials da mesma tarefa são correlacionados; este erro não os trata como independentes.",
 		"",
 		"## Runs",
 		"",
@@ -323,6 +347,12 @@ export function renderMarkdown(report: BenchReport): string {
 	if (report.conformance_violations.length === 0) lines.push("Nenhuma violação estrutural nos ledgers.");
 	for (const v of report.conformance_violations) lines.push(`- ${v.run}: ${v.violations.join("; ")}`);
 	return `${lines.join("\n")}\n`;
+}
+
+/** Erro padrão da taxa por tarefa (cluster por tarefa, ver taskClusteredSe). Null com menos de 2 tarefas. */
+export function seCell(row: Pick<GroupRow, "solve_rate_se">): string {
+	if (row.solve_rate_se === null) return "n/a";
+	return `±${(row.solve_rate_se * 100).toFixed(1)} p.p.`;
 }
 
 function ciCell(row: GroupRow): string {

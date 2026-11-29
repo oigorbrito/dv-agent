@@ -9,34 +9,11 @@ import {
 	calibrateFromCorpus,
 	calibrateStrongFromDepth,
 	partitionTaskIds,
+	REGISTERED_CALIBRATION,
+	REGISTERED_HOLDOUT,
 } from "../src/bench/routing_calibration.ts";
 
 const CORPUS = resolve(import.meta.dirname, "../corpus");
-
-// Partição registrada (ordem alfabética, índice par = calibração). Mudar esta lista exige nova calibração.
-const REGISTERED_CALIBRATION = [
-	"easy-01-calc",
-	"easy-03-csv-normalizer",
-	"easy-05-slug-dedup",
-	"frontier-02-raft-consensus-sim",
-	"hard-01-mini-ini-ast",
-	"hard-03-mini-sql-engine",
-	"hard-05-bytecode-vm-gc",
-	"medium-02-interval-scheduler",
-	"medium-04-lru-ttl-cache",
-	"negative-01-contradictory-spec",
-];
-const REGISTERED_HOLDOUT = [
-	"easy-02-log-parser",
-	"easy-04-rle-codec",
-	"frontier-01-ssa-dominator-opt",
-	"frontier-03-incremental-type-infer",
-	"hard-02-wal-ledger-replay",
-	"hard-04-crdt-lww-map",
-	"medium-01-semver-resolver",
-	"medium-03-topo-build-planner",
-	"medium-05-rate-limiter-sliding",
-];
 
 test("partição: determinística, disjunta e cobre o corpus; índices registrados", () => {
 	const ids = [...REGISTERED_CALIBRATION, ...REGISTERED_HOLDOUT];
@@ -119,4 +96,10 @@ test("corpus real: amostras de calibração com profundidades medidas; limiar co
 	// Resultado: nenhum limiar supera a política sem atalho nesta calibração (4/5 contra 3/5 e 1/5).
 	assert.equal(result.threshold, null);
 	assert.equal(CALIBRATED_STRONG_FROM_DEPTH, result.threshold, "constante committed deve bater com a calibração");
+});
+
+test("partição: tarefa nova sem registro é recusada e não reembaralha as existentes", () => {
+	const ids = [...REGISTERED_CALIBRATION, ...REGISTERED_HOLDOUT];
+	// Paridade de índice faria "aaa-nova" (que ordena antes de tudo) mudar quem é calibração e quem é holdout.
+	assert.throws(() => partitionTaskIds([...ids, "aaa-nova"]), /sem partição registrada.*aaa-nova/);
 });

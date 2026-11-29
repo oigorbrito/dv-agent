@@ -12,13 +12,7 @@ export type ModelTier = "light" | "frontier";
 
 export const SCAFFOLD_MODES: readonly ScaffoldMode[] = ["uniform", "adaptive"] as const;
 
-export const LIGHTWEIGHT_MODEL_PATTERNS: readonly RegExp[] = [
-	/\bhaiku\b/i,
-	/\bflash\b/i,
-	/\bmini\b/i,
-	/\bluna\b/i,
-	/\bcheap\b/i,
-];
+export const LIGHTWEIGHT_MODEL_PATTERNS: readonly RegExp[] = [/\bhaiku\b/i, /\bflash\b/i, /\bmini\b/i, /\bcheap\b/i];
 
 export const FRONTIER_MODEL_PATTERNS: readonly RegExp[] = [
 	/\bsonnet\b/i,
@@ -26,6 +20,9 @@ export const FRONTIER_MODEL_PATTERNS: readonly RegExp[] = [
 	/\bterra\b/i,
 	/\bastra\b/i,
 	/\bstrong\b/i,
+	// luna e sol: fronteira (decisão registrada), alinhado com compaction.ts.
+	/\bluna\b/i,
+	/\bsol\b/i,
 ];
 
 /** Classifica o modelo em porte leve (light) ou fronteira (frontier). Padrão quando ambíguo: light. */

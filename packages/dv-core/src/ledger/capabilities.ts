@@ -1,9 +1,9 @@
 // Capacidades do contrato v4 (regra b) e tabela explícita do transporte pi-ai (quais campos de usage cada família expõe).
 import type { AssistantMessage } from "@earendil-works/pi-ai";
 
-export type CapabilityStatus = "CODE_VERIFIED_OFFLINE" | "PROVISIONAL_PROBE_REQUIRED";
+type CapabilityStatus = "CODE_VERIFIED_OFFLINE" | "PROVISIONAL_PROBE_REQUIRED";
 
-export interface ProviderCapability {
+interface ProviderCapability {
 	provider: string;
 	/** `pi_usage_input`: usage.input do pi-ai é o input não cacheado. `none`: regra não implementada (campo fica null). */
 	uncached: "pi_usage_input" | "none";

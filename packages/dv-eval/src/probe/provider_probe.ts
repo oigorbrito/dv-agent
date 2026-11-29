@@ -61,7 +61,7 @@ export function checkTransportTable(): string[] {
 	return violations;
 }
 
-export interface OfflineProbeResult {
+interface OfflineProbeResult {
 	schema: typeof PROBE_SCHEMA;
 	mode: "offline";
 	status: "OFFLINE_SHAPE_CHECKED" | "OFFLINE_SHAPE_FAILED";

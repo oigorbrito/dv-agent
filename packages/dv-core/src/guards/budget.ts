@@ -6,7 +6,7 @@ import { costForMessage, type PriceBook, type PriceEntry } from "../ledger/price
 /** Margem de bytes para o overhead do provedor (cabeçalhos, schema de ferramentas, framing) na estimativa de entrada. */
 const REQUEST_OVERHEAD_BYTES = 4096;
 
-export type PreCallAllowance = { ok: true; maxTokens: number } | { ok: false; reason: string };
+type PreCallAllowance = { ok: true; maxTokens: number } | { ok: false; reason: string };
 
 export interface BudgetOptions {
 	maxCostUsd: number;

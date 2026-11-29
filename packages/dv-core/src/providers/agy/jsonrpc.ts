@@ -34,7 +34,7 @@ export class TransportError extends Error {
 	}
 }
 
-export const METHOD_NOT_FOUND = -32601;
+const METHOD_NOT_FOUND = -32601;
 
 interface Pending {
 	resolve: (value: unknown) => void;
@@ -44,8 +44,8 @@ interface Pending {
 	signal?: AbortSignal;
 }
 
-export type NotificationHandler = (params: unknown) => void;
-export type RequestHandler = (params: unknown) => unknown | Promise<unknown>;
+type NotificationHandler = (params: unknown) => void;
+type RequestHandler = (params: unknown) => unknown | Promise<unknown>;
 
 export class JsonRpcConnection {
 	private nextId = 1;

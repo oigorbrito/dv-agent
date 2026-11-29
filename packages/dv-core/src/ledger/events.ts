@@ -2,7 +2,14 @@
 import type { CallTelemetry } from "./telemetry.ts";
 
 /** limit_exceeded: teto de turnos ou de output do degrau (motivo em guard_events.limit_reason). */
-export type RunStatus = "completed" | "budget_exceeded" | "limit_exceeded" | "provider_error" | "aborted";
+/** halted_by_guard: um guard (hoje, doom loop) cortou a execução. Não é conclusão. */
+export type RunStatus =
+	| "completed"
+	| "budget_exceeded"
+	| "limit_exceeded"
+	| "halted_by_guard"
+	| "provider_error"
+	| "aborted";
 
 /** Motivo explícito de corte por limite de turnos ou de output. */
 export type LimitReason = "max_turns" | "max_output_tokens";
@@ -63,7 +70,7 @@ export interface CallStartedPayload {
 	api: string;
 }
 
-export interface CallRecord {
+interface CallRecord {
 	stop_reason: string;
 	error_message?: string;
 	usage: { input: number; output: number; cache_read: number; cache_write: number; total: number };

@@ -4,9 +4,9 @@
 import { aiq, apgr, type CostQualityPoint, type CurvePoint, paretoFrontier, pgr } from "./metrics.ts";
 import type { BenchReport, RunRecord } from "./report.ts";
 
-export const ROUTER_POLICY = "predictive-harness-router";
+const ROUTER_POLICY = "predictive-harness-router";
 
-export interface RoutingPoint {
+interface RoutingPoint {
 	label: string;
 	policy: string;
 	/** Tokens totais do grupo (proxy de custo em assinatura; em api-key também fica disponível). */
@@ -17,12 +17,12 @@ export interface RoutingPoint {
 	strong_fraction: number | null;
 }
 
-export interface RoutingInputs {
+interface RoutingInputs {
 	weakModel: string;
 	strongModel: string;
 }
 
-export interface RoutingMetrics {
+interface RoutingMetrics {
 	weak: RoutingPoint;
 	strong: RoutingPoint;
 	router: RoutingPoint | null;

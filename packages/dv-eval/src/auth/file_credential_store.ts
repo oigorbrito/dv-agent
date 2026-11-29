@@ -16,7 +16,7 @@ import {
 	statSync,
 	writeFileSync,
 } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 import type { AuthOperationOptions, Credential, CredentialInfo, CredentialStore } from "@earendil-works/pi-ai";
 
 /** Lock mais velho que isso é considerado abandonado (refresh OAuth leva no máximo 15 s). */
@@ -53,29 +53,49 @@ function loadAll(path: string): CredentialMap {
 function saveAll(path: string, data: CredentialMap): void {
 	mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
 	const temp = `${path}.${randomBytes(6).toString("hex")}.tmp`;
-	const fd = openSync(temp, "wx", 0o600);
 	try {
-		writeFileSync(fd, `${JSON.stringify(data, null, 2)}\n`, "utf8");
-		fsyncSync(fd);
-	} finally {
-		closeSync(fd);
+		const fd = openSync(temp, "wx", 0o600);
+		try {
+			writeFileSync(fd, `${JSON.stringify(data, null, 2)}\n`, "utf8");
+			fsyncSync(fd);
+		} finally {
+			closeSync(fd);
+		}
+		renameSync(temp, path);
+	} catch (error) {
+		// Temporário com credenciais não pode sobreviver a uma escrita que falhou (ver teste auth_store_temp).
+		rmSync(temp, { force: true });
+		throw error;
 	}
-	renameSync(temp, path);
 }
 
 function sleep(ms: number): Promise<void> {
 	return new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
 }
 
+const LOCK_OWNER_FILE = "owner";
+
+function readLockOwner(lockDir: string): string | undefined {
+	try {
+		return readFileSync(join(lockDir, LOCK_OWNER_FILE), "utf8");
+	} catch {
+		return undefined;
+	}
+}
+
 /** Executa fn sob o lock de diretório. Espera até LOCK_WAIT_MS e remove locks abandonados. */
-async function withLock<T>(path: string, signal: AbortSignal | undefined, fn: () => Promise<T>): Promise<T> {
+export async function withLock<T>(path: string, signal: AbortSignal | undefined, fn: () => Promise<T>): Promise<T> {
 	const lockDir = `${path}.lock`;
+	// Token do dono: só o processo que criou o lock pode removê-lo. Sem isso, um lock tomado depois de expirar
+	// seria apagado pelo dono antigo ao terminar.
+	const token = randomBytes(12).toString("hex");
 	mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
 	const deadline = Date.now() + LOCK_WAIT_MS;
 	for (;;) {
 		signal?.throwIfAborted();
 		try {
 			mkdirSync(lockDir);
+			writeFileSync(join(lockDir, LOCK_OWNER_FILE), token, "utf8");
 			break;
 		} catch (error) {
 			const code = (error as NodeJS.ErrnoException).code;
@@ -93,7 +113,7 @@ async function withLock<T>(path: string, signal: AbortSignal | undefined, fn: ()
 	try {
 		return await fn();
 	} finally {
-		rmSync(lockDir, { recursive: true, force: true });
+		if (readLockOwner(lockDir) === token) rmSync(lockDir, { recursive: true, force: true });
 	}
 }
 

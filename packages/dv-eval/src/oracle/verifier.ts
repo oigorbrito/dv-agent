@@ -2,7 +2,18 @@
 // O verificador vem da pasta da tarefa (não do workspace do agente), e o workspace é copiado sem symlinks.
 import { type ChildProcess, type SpawnOptions, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+	chmodSync,
+	cpSync,
+	lstatSync,
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	statSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, relative, resolve, sep } from "node:path";
 import {
@@ -33,6 +44,30 @@ interface OracleInput {
 	ledgerPath?: string;
 	/** Hashes esperados dos arquivos do oráculo. Se fornecidos, violações disparam fail-closed. */
 	expectedOracleHashes?: readonly { path: string; sha256: string }[];
+	/** Usuário sem privilégio que executa o verificador (opt-in). Sem ele, roda com a identidade do processo. */
+	verifierIdentity?: VerifierIdentity;
+	/** Executa o verificador num namespace de rede sem interfaces (unshare -n; opt-in, exige Linux e privilégio). */
+	networkIsolation?: boolean;
+}
+
+/** Identidade POSIX do verificador. Trocá-la exige privilégio no processo pai (ex.: root). */
+export interface VerifierIdentity {
+	readonly uid: number;
+	readonly gid: number;
+}
+
+/**
+ * Torna legível por outros a cópia isolada, para o usuário do verificador conseguir percorrê-la.
+ * Só mexe na cópia criada pelo próprio oráculo; o original da tarefa não é tocado.
+ */
+function makeReadableForVerifier(root: string): void {
+	chmodSync(root, 0o755);
+	for (const entry of readdirSync(root, { withFileTypes: true })) {
+		const full = join(root, entry.name);
+		if (entry.isSymbolicLink()) continue;
+		if (entry.isDirectory()) makeReadableForVerifier(full);
+		else if (entry.isFile()) chmodSync(full, (statSync(full).mode & 0o777) | 0o444);
+	}
 }
 
 export interface OracleResult {
@@ -178,7 +213,29 @@ export async function runOracle(input: OracleInput): Promise<OracleResult> {
 	try {
 		copyCandidate(input.candidateDir, workDir);
 		cpSync(oracleDir, verifierDir, { recursive: true });
-		const run = await execVerifier(task.oracle.command, verifierDir, workDir, task.oracle.timeout_ms);
+		if (input.verifierIdentity !== undefined) makeReadableForVerifier(isolated);
+		// Com rede isolada, o namespace é criado pelo root antes da troca de identidade: setpriv aplica a identidade
+		// dentro do namespace. Trocar a identidade antes do unshare faria o unshare falhar sem CAP_SYS_ADMIN.
+		const identity = input.verifierIdentity;
+		const command = input.networkIsolation
+			? [
+					"unshare",
+					"-n",
+					"--",
+					...(identity === undefined
+						? []
+						: ["setpriv", `--reuid=${identity.uid}`, `--regid=${identity.gid}`, "--clear-groups", "--"]),
+					...task.oracle.command,
+				]
+			: task.oracle.command;
+		const run = await execVerifier(
+			command,
+			verifierDir,
+			workDir,
+			task.oracle.timeout_ms,
+			undefined,
+			input.networkIsolation ? undefined : identity,
+		);
 
 		const oracleAfter = hashTree(oracleDir);
 		const postIntegrity = verifyOracleIntegrity(oracleBefore, oracleAfter);
@@ -282,6 +339,7 @@ export function execVerifier(
 	workDir: string,
 	timeoutMs: number,
 	spawnFn: SpawnFn = spawn,
+	identity?: VerifierIdentity,
 ): Promise<VerifierRun> {
 	const [program, ...args] = command;
 	if (program === undefined) throw new Error("comando do verificador vazio");
@@ -290,6 +348,7 @@ export function execVerifier(
 		new Promise((done, fail) => {
 			// Grupo de processos próprio (POSIX) para o timeout matar também os netos que seguram a saída.
 			const child = spawnFn(exe, scriptArgs, {
+				...(identity === undefined ? {} : { uid: identity.uid, gid: identity.gid }),
 				cwd: workDir,
 				env: { ...safeEnv(), PYTHONPATH: workDir, PYTHONDONTWRITEBYTECODE: "1" },
 				stdio: ["ignore", "pipe", "pipe"],

@@ -61,8 +61,25 @@ export class RunLedger {
 	private append(event: string, payload: object): void {
 		if (this.fd === undefined) throw new Error(`ledger fechado: ${this.path}`);
 		const line = canonicalJson({ schema: LEDGER_SCHEMA, event, ...(redactValue(payload) as object) });
-		writeSync(this.fd, `${line}\n`);
+		writeAllSync(this.fd, Buffer.from(`${line}\n`, "utf8"));
 		fsyncSync(this.fd);
+	}
+}
+
+/**
+ * Escreve o buffer inteiro. writeSync pode escrever menos bytes que o pedido; sem repetir, a linha do ledger
+ * sai truncada. Um escritor que devolve 0 bytes não avança: falha em vez de laçar para sempre.
+ */
+export function writeAllSync(
+	fd: number,
+	buffer: Buffer,
+	write: (fd: number, buf: Buffer, offset: number, length: number) => number = (f, b, o, l) => writeSync(f, b, o, l),
+): void {
+	let offset = 0;
+	while (offset < buffer.length) {
+		const written = write(fd, buffer, offset, buffer.length - offset);
+		if (written <= 0) throw new Error(`escrita do ledger sem progresso após ${offset} de ${buffer.length} bytes`);
+		offset += written;
 	}
 }
 

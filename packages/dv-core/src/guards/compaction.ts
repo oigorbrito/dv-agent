@@ -56,9 +56,22 @@ const isToolResult = (message: unknown): message is ToolResultLike & { content: 
 export function truncateText(text: string, maxChars: number): string {
 	if (text.length <= maxChars) return text;
 	const head = Math.floor(maxChars * 0.7);
-	const tail = maxChars - head;
-	const omitted = text.length - head - tail;
-	return `${text.slice(0, head)}\n[... ${omitted} caracteres omitidos pela compactação ...]\n${text.slice(text.length - tail)}`;
+	const tailLength = maxChars - head;
+	// Corte por unidade UTF-16: sem ajuste, a fronteira pode separar um par substituto (emoji), gerando texto inválido.
+	let headEnd = head;
+	if (headEnd > 0 && isHighSurrogate(text.charCodeAt(headEnd - 1))) headEnd -= 1;
+	let tailStart = text.length - tailLength;
+	if (tailStart < text.length && isLowSurrogate(text.charCodeAt(tailStart))) tailStart += 1;
+	const omitted = tailStart - headEnd;
+	return `${text.slice(0, headEnd)}\n[... ${omitted} caracteres omitidos pela compactação ...]\n${text.slice(tailStart)}`;
+}
+
+function isHighSurrogate(code: number): boolean {
+	return code >= 0xd800 && code <= 0xdbff;
+}
+
+function isLowSurrogate(code: number): boolean {
+	return code >= 0xdc00 && code <= 0xdfff;
 }
 
 /**

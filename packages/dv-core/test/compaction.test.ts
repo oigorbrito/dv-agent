@@ -172,3 +172,11 @@ test("efeito no contexto real: fronteira com compaction by_model envia contexto 
 	assert.equal(off.report.status === "FAIL", false, off.report.violations.join("; "));
 	assert.equal(on.report.status === "FAIL", false, on.report.violations.join("; "));
 });
+
+test("compactação: corte de texto não separa par substituto (emoji)", () => {
+	// maxChars 10 => cabeça de 7 unidades UTF-16: a 7ª cai no meio do primeiro emoji.
+	const text = `${"a".repeat(6)}${"😀".repeat(20)}`;
+	const cut = truncateText(text, 10);
+	const lone = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+	assert.equal(lone.test(cut), false, `surrogate isolado no corte: ${JSON.stringify(cut.slice(0, 20))}`);
+});

@@ -16,7 +16,22 @@ const POLICIES: readonly PolicyName[] = ["single", "ladder", "architect-editor",
 const AUTH_MODES: readonly string[] = ["offline-faux", "faux", "api-key", "subscription"];
 const SCAFFOLD_MODES: readonly string[] = ["uniform", "adaptive"];
 
-const args = parseArgs(process.argv.slice(2), undefined, ["routing-history"]);
+// Parser estrito: flag desconhecida (ex.: --max-cots) é erro. Sem isso, o parâmetro vira o padrão em silêncio.
+const SMOKE_FLAGS = [
+	"auth-file",
+	"auth-mode",
+	"escalation-model",
+	"ladder-models",
+	"max-cost",
+	"model",
+	"outdir",
+	"policy",
+	"routing-history",
+	"routing-history-partition",
+	"scaffold-mode",
+	"task",
+];
+const args = parseArgs(process.argv.slice(2), SMOKE_FLAGS, ["routing-history"]);
 const text = (name: string): string | undefined => {
 	const value = args.get(name);
 	if (value === true) throw new Error(`--${name} exige um valor`);

@@ -214,3 +214,26 @@ test("escalonamento por corte de custo (USD): budget_exceeded no degrau 0 promov
 	assert.deepEqual(checkLedgerConformance(join(dir, "ledger-rung-0.jsonl")).violations, []);
 	assert.deepEqual(checkLedgerConformance(join(dir, "ledger-rung-1.jsonl")).violations, []);
 });
+
+test("ladder: oráculo sem veredito (timeout) não promove ao degrau seguinte (decisão registrada)", () => {
+	const cheap = { provider: "anthropic", modelId: "cheap" };
+	const strong = { provider: "anthropic", modelId: "strong" };
+	const policy = new ExecutionGuidedLadderPolicy({
+		rungs: [
+			{ model: cheap, costShareCap: 0.5 },
+			{ model: strong, costShareCap: 1 },
+		],
+		globalMaxCostUsd: 1,
+	});
+	const decision = policy.decide([
+		{
+			rung: 0,
+			role: "rung_0",
+			model: cheap,
+			verification: { oracle_pass: null, status: "timeout" },
+			spent_lower_bound_usd: 0.1,
+		},
+	]);
+	assert.equal(decision.kind, "stop");
+	assert.equal(decision.kind === "stop" ? decision.outcome : "", "inconclusive");
+});

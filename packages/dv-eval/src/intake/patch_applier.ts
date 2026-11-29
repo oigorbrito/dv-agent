@@ -113,7 +113,7 @@ export function applyUnifiedDiff(diffText: string, targetDir: string): void {
 		let cursor = root;
 		for (const segment of relativeTarget.split(sep)) {
 			cursor = join(cursor, segment);
-			let stat;
+			let stat: ReturnType<typeof lstatSync>;
 			try {
 				stat = lstatSync(cursor);
 			} catch (error) {

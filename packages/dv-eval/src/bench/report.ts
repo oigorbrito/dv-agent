@@ -295,7 +295,7 @@ export function renderMarkdown(report: BenchReport): string {
 	}
 	lines.push("", "## Tabela por política e tier", "");
 	const headers = COLUMNS.map(String);
-	headers.splice(COLUMNS.indexOf("solve_rate") + 1, 0, "ci_95");
+	headers.splice(COLUMNS.indexOf("solve_rate") + 1, 0, "ci_95", "se_tarefa");
 	headers.push("pass^k");
 	lines.push(`| ${headers.join(" | ")} |`, `| ${headers.map(() => "---").join(" | ")} |`);
 	for (const row of report.rows) {
@@ -313,7 +313,7 @@ export function renderMarkdown(report: BenchReport): string {
 		if (row.budget_exceeded_runs > 0 && row.telemetry_status === "MEASURED") {
 			cells[tokensIdx] = `${cells[tokensIdx]} †`;
 		}
-		cells.splice(COLUMNS.indexOf("solve_rate") + 1, 0, ciCell(row));
+		cells.splice(COLUMNS.indexOf("solve_rate") + 1, 0, ciCell(row), seCell(row));
 		lines.push(`| ${[...cells, `${row.pass_all}/${row.tasks}`].join(" | ")} |`);
 	}
 	lines.push(
@@ -322,6 +322,7 @@ export function renderMarkdown(report: BenchReport): string {
 		"`ceiling_status` unverifiable = teto de custo não verificável; a conformidade então fica INCONCLUSIVE (contract v4, regra c).",
 		"† tokens_total inclui a chamada que cruzou o teto de tokens/custo no grupo (budget_exceeded); nenhuma chamada posterior é enviada.",
 		"ci_95 = intervalo de Wilson 95% (z=1,96) sobre solved/runs. Com n pequeno o intervalo é largo por construção.",
+		"se_tarefa = erro padrão da taxa agrupado por tarefa (média das taxas por tarefa). Trials da mesma tarefa são correlacionados; este erro não os trata como independentes.",
 		"",
 		"## Runs",
 		"",
@@ -346,6 +347,12 @@ export function renderMarkdown(report: BenchReport): string {
 	if (report.conformance_violations.length === 0) lines.push("Nenhuma violação estrutural nos ledgers.");
 	for (const v of report.conformance_violations) lines.push(`- ${v.run}: ${v.violations.join("; ")}`);
 	return `${lines.join("\n")}\n`;
+}
+
+/** Erro padrão da taxa por tarefa (cluster por tarefa, ver taskClusteredSe). Null com menos de 2 tarefas. */
+export function seCell(row: Pick<GroupRow, "solve_rate_se">): string {
+	if (row.solve_rate_se === null) return "n/a";
+	return `±${(row.solve_rate_se * 100).toFixed(1)} p.p.`;
 }
 
 function ciCell(row: GroupRow): string {

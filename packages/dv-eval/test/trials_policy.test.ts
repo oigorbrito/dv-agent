@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { assertGovernance, type BenchOptions } from "../src/bench/ablation.ts";
-import { type RunRecord, taskClusteredSe } from "../src/bench/report.ts";
+import { type RunRecord, seCell, taskClusteredSe } from "../src/bench/report.ts";
 
 function run(taskId: string, solved: boolean): RunRecord {
 	return { task_id: taskId, solved, steps: [] } as unknown as RunRecord;
@@ -43,4 +43,9 @@ test("trava de trials: repetições abaixo do mínimo são recusadas antes de qu
 test("trava de trials: repetições iguais ou acima do mínimo passam", () => {
 	assert.doesNotThrow(() => assertGovernance({ ...base, repeats: 5, minRepeats: 5 }));
 	assert.doesNotThrow(() => assertGovernance({ ...base, repeats: 3, minRepeats: 1 }));
+});
+
+test("relatório: célula se_tarefa mostra o erro padrão em p.p., ou n/a sem dado", () => {
+	assert.equal(seCell({ solve_rate_se: 0.5 }), "±50.0 p.p.");
+	assert.equal(seCell({ solve_rate_se: null }), "n/a");
 });

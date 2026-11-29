@@ -202,7 +202,8 @@ test("doom_loop: repetição bloqueada, oráculo FAIL vira status doom_loop e o 
 		maxCostUsd: 1,
 		doomLoopMaxIdenticalConsecutive: 2,
 	});
-	assert.equal(run.status, "completed");
+	// Parada por doom loop: o status diz que o guard cortou. A promoção do ladder abaixo usa verification.status.
+	assert.equal(run.status, "halted_by_guard");
 	const oracle = await runOracle({
 		taskDir: TASK,
 		candidateDir: work,

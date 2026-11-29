@@ -308,6 +308,7 @@ ${call.output}`
 	const status = finalStatus(
 		budget.tripped || budget.tokensTripped || preCallBlocked,
 		limitReason !== undefined,
+		haltReason === "doom_loop",
 		thrown !== undefined,
 		lastAssistant,
 	);
@@ -338,15 +339,17 @@ ${call.output}`
 	};
 }
 
-/** Estado final: orçamento vence; depois erro do provedor; depois aborto externo; senão concluído. */
+/** Estado final: orçamento vence; depois limite; depois guard; depois erro do provedor; depois aborto externo; senão concluído. */
 function finalStatus(
 	tripped: boolean,
 	limited: boolean,
+	guardHalted: boolean,
 	threw: boolean,
 	last: AssistantMessage | undefined,
 ): RunStatus {
 	if (tripped) return "budget_exceeded";
 	if (limited) return "limit_exceeded";
+	if (guardHalted) return "halted_by_guard";
 	if (threw || last?.stopReason === "error") return "provider_error";
 	if (last?.stopReason === "aborted") return "aborted";
 	return "completed";

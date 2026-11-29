@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "../packages/dv-eval/src/cli/args.ts";
 import { fetchWithTimeout } from "../packages/dv-eval/src/intake/http.ts";
 import { validateTasksBatch } from "../packages/dv-eval/src/intake/intake_gate.ts";
+import { escapeMarkdownText, safeUrl } from "../packages/dv-eval/src/intake/markdown.ts";
 
 const FEED_TIMEOUT_MS = 20_000;
 
@@ -167,10 +168,14 @@ export function updateFindingsDocument(docPath: string, items: IngestedItem[], r
 
 	const newRows = items
 		.map((it) => {
-			const authors = it.authors.length > 0 ? it.authors.slice(0, 2).join(", ") : "Autores não listados";
-			const cleanTitle = it.title.replace(/\|/g, "\\|");
+			// Texto de fonte externa é escapado; a URL só vai ao documento com esquema http(s) (ver intake/markdown.ts).
+			const authors =
+				it.authors.length > 0 ? it.authors.slice(0, 2).map(escapeMarkdownText).join(", ") : "Autores não listados";
+			const cleanTitle = escapeMarkdownText(it.title);
+			const url = safeUrl(it.canonical_url);
+			const link = url === null ? "URL inválida" : `[link](${url})`;
 			const flag = it.is_duplicate ? "Já registrado" : "Novo (E0/UNTESTED)";
-			return `| ${it.id} | ${authors} — *${cleanTitle}* | ${it.published_at.slice(0, 10) || it.query} | [link](${it.canonical_url}) | ${flag} |`;
+			return `| ${escapeMarkdownText(it.id)} | ${authors} — *${cleanTitle}* | ${escapeMarkdownText(it.published_at.slice(0, 10) || it.query)} | ${link} | ${flag} |`;
 		})
 		.join("\n");
 

@@ -26,8 +26,9 @@ export function modelClassOf(modelId: string): ModelClass {
 	const tokens = new Set(id.split(/[^a-z0-9]+/));
 	if (["haiku", "lite", "mini", "nano"].some((t) => tokens.has(t)) || (tokens.has("flash") && tokens.has("low")))
 		return "economy";
+	// luna e sol: fronteira (decisão registrada). Mantém alinhado com scaffold.ts.
 	if (
-		["opus", "luna"].some((t) => tokens.has(t)) ||
+		["opus", "luna", "sol"].some((t) => tokens.has(t)) ||
 		(tokens.has("flash") && tokens.has("high")) ||
 		id.includes("gpt-5")
 	)

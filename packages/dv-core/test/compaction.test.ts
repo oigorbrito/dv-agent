@@ -25,6 +25,9 @@ test("porte: modelos econômicos, padrão e fronteira pelo identificador", () =>
 	assert.equal(modelClassOf("claude-opus-4-6-thinking"), "frontier");
 	assert.equal(modelClassOf("gemini-3.8-flash-high"), "frontier");
 	assert.equal(modelClassOf("dv-cheap"), "standard", "desconhecido cai no padrão, não no extremo");
+	// Decisão registrada: luna e sol são fronteira, igual ao scaffold (ver scaffold.ts).
+	assert.equal(modelClassOf("gpt-6.1-luna"), "frontier");
+	assert.equal(modelClassOf("gpt-6.1-sol"), "frontier");
 });
 
 test("truncateText: mantém início e fim, marca o número de caracteres omitidos, respeita o limite", () => {

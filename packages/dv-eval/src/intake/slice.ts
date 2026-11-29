@@ -2,6 +2,7 @@
 // verificação offline de integridade (hashes por arquivo, manifest_sha256 e dataset_sha256) e carregamento verificado.
 import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { findPackageRoot } from "../package_paths.ts";
 import {
 	computeDatasetSha256,
 	computeManifestSha256,
@@ -163,11 +164,31 @@ export function verifySliceManifest(manifestPath: string): SliceVerification {
 	return { ok: errors.length === 0, errors, tasksDir, manifest };
 }
 
-/** Carrega o diretório de tarefas somente se a fatia passar na verificação de integridade. */
-export function loadVerifiedSlice(manifestPath: string): { tasksDir: string; manifest: SliceManifest } {
+/** Arquivo versionado com o dataset_sha256 de cada fatia, fixado fora do manifesto (relativo à raiz do repositório). */
+export const SLICE_PINS_PATH = "experiments/p1/slice-pins-v1.json";
+
+/**
+ * Carrega o diretório de tarefas somente se a fatia passar na verificação de integridade E o dataset_sha256 bater com o
+ * pin registrado. A verificação do manifesto é auto-referenciada; o pin é o que a torna uma garantia.
+ */
+export function loadVerifiedSlice(
+	manifestPath: string,
+	options: { pinsPath?: string } = {},
+): { tasksDir: string; manifest: SliceManifest } {
 	const result = verifySliceManifest(manifestPath);
 	if (!result.ok || result.manifest === undefined) {
 		throw new Error(`fatia externa rejeitada (${manifestPath}): ${result.errors.join("; ")}`);
+	}
+	const pinsPath = options.pinsPath ?? join(findPackageRoot(import.meta.dirname), SLICE_PINS_PATH);
+	const pins = (JSON.parse(readFileSync(pinsPath, "utf8")) as { pins?: Record<string, string> }).pins ?? {};
+	const pinned = pins[result.manifest.slice_id];
+	if (pinned === undefined) {
+		throw new Error(`fatia sem pin em ${pinsPath}: ${result.manifest.slice_id}`);
+	}
+	if (pinned !== result.manifest.dataset_sha256) {
+		throw new Error(
+			`dataset_sha256 diverge do pin em ${pinsPath} para ${result.manifest.slice_id} (pin ${pinned.slice(0, 12)}…, manifesto ${result.manifest.dataset_sha256.slice(0, 12)}…)`,
+		);
 	}
 	return { tasksDir: result.tasksDir, manifest: result.manifest };
 }

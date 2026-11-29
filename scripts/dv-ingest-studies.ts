@@ -4,7 +4,10 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "../packages/dv-eval/src/cli/args.ts";
+import { fetchWithTimeout } from "../packages/dv-eval/src/intake/http.ts";
 import { validateTasksBatch } from "../packages/dv-eval/src/intake/intake_gate.ts";
+
+const FEED_TIMEOUT_MS = 20_000;
 
 export interface IngestedItem {
 	id: string;
@@ -263,7 +266,8 @@ async function main(): Promise<void> {
 			const status: FeedStatus = { source, query, url, ok: false, http_status: null, items: 0 };
 			feeds.push(status);
 			try {
-				const res = await fetch(url, { headers });
+				// Prazo por consulta: um feed sem resposta não pode travar a ingestão inteira.
+				const res = await fetchWithTimeout(url, headers, FEED_TIMEOUT_MS);
 				status.http_status = res.status;
 				if (!res.ok) {
 					status.error = `HTTP ${res.status}`;

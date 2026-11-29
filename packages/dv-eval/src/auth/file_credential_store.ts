@@ -53,14 +53,20 @@ function loadAll(path: string): CredentialMap {
 function saveAll(path: string, data: CredentialMap): void {
 	mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
 	const temp = `${path}.${randomBytes(6).toString("hex")}.tmp`;
-	const fd = openSync(temp, "wx", 0o600);
 	try {
-		writeFileSync(fd, `${JSON.stringify(data, null, 2)}\n`, "utf8");
-		fsyncSync(fd);
-	} finally {
-		closeSync(fd);
+		const fd = openSync(temp, "wx", 0o600);
+		try {
+			writeFileSync(fd, `${JSON.stringify(data, null, 2)}\n`, "utf8");
+			fsyncSync(fd);
+		} finally {
+			closeSync(fd);
+		}
+		renameSync(temp, path);
+	} catch (error) {
+		// Temporário com credenciais não pode sobreviver a uma escrita que falhou (ver teste auth_store_temp).
+		rmSync(temp, { force: true });
+		throw error;
 	}
-	renameSync(temp, path);
 }
 
 function sleep(ms: number): Promise<void> {

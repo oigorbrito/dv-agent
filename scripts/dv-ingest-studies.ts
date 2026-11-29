@@ -207,7 +207,14 @@ export function updateFindingsDocument(docPath: string, items: IngestedItem[], r
 }
 
 async function main(): Promise<void> {
-	const args = parseArgs(process.argv.slice(2));
+	const args = parseArgs(process.argv.slice(2), [
+		"offline-fixture",
+		"live-feeds",
+		"run-gate",
+		"tasks-dir",
+		"outdir",
+		"findings-doc",
+	]);
 	const text = (name: string): string | undefined => {
 		const val = args.get(name);
 		return typeof val === "string" ? val : undefined;

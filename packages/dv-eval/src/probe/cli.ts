@@ -13,7 +13,9 @@ import {
 import { loadApprovedProbes, runLiveProbe, runOfflineProbe, writeProbeResult } from "./provider_probe.ts";
 
 const PROBES_DIR = resolve(import.meta.dirname, "../../probe-results");
-const args = parseArgs(process.argv.slice(2));
+// Parser estrito: flag com erro de digitação não pode ser ignorada (troca o probe em silêncio).
+const PROBE_FLAGS = ["provider", "live", "auth-mode", "model", "turns", "max-tokens", "auth-file"];
+const args = parseArgs(process.argv.slice(2), PROBE_FLAGS);
 
 if (args.get("provider") === "agy") {
 	if (!args.has("live")) throw new Error("agy só roda com --live (chamada real ao agy)");

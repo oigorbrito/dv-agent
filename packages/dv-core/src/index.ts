@@ -139,3 +139,4 @@ export {
 	type WorkspaceToolsOptions,
 	writeFileTool,
 } from "./tools/workspace_tools.ts";
+export { SAFE_ENV_KEYS, safeEnv } from "./util/env.ts";

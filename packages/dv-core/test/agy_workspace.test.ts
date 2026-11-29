@@ -118,3 +118,30 @@ test("ACP terminal: executa stub local no cwd confinado, retorna saída e rejeit
 		rmSync(parent, { recursive: true, force: true });
 	}
 });
+
+test("ACP terminal: comando do agente não recebe credenciais do processo pai", async () => {
+	const parent = mkdtempSync(join(tmpdir(), "dv-acp-secret-"));
+	const root = join(parent, "workspace");
+	mkdirSync(root);
+	const client = harness(root);
+	const previous = process.env.DV_TEST_API_KEY;
+	process.env.DV_TEST_API_KEY = "DV_TEST_SECRET_VALUE_789";
+	try {
+		const created = await client.request("terminal/create", {
+			command: process.execPath,
+			args: ["-e", "process.stdout.write(process.env.DV_TEST_API_KEY ?? 'ausente')"],
+			cwd: root,
+			outputByteLimit: 4096,
+		});
+		const terminalId = (created.result as { terminalId: string }).terminalId;
+		await client.request("terminal/wait_for_exit", { terminalId });
+		const output = await client.request("terminal/output", { terminalId });
+		const text = (output.result as { output: string }).output;
+		assert.equal(text, "ausente", "a chave não deve chegar ao comando do agente");
+		await client.request("terminal/release", { terminalId });
+	} finally {
+		if (previous === undefined) delete process.env.DV_TEST_API_KEY;
+		else process.env.DV_TEST_API_KEY = previous;
+		rmSync(parent, { recursive: true, force: true });
+	}
+});

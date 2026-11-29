@@ -9,6 +9,7 @@ import {
 	WorkspaceViolation,
 } from "../../tools/confinement.ts";
 import { atomicWriteFile, truncateHeadTail } from "../../tools/workspace_tools.ts";
+import { safeEnv } from "../../util/env.ts";
 
 const DEFAULT_OUTPUT_LIMIT = 64 * 1024;
 const MAX_OUTPUT_LIMIT = 1024 * 1024;
@@ -113,7 +114,8 @@ export function registerAcpWorkspaceHandlers(
 		if (!Number.isInteger(requestedLimit) || (requestedLimit as number) < 1)
 			throw new Error("outputByteLimit inválido");
 		const outputLimit = Math.min(requestedLimit as number, MAX_OUTPUT_LIMIT);
-		const env: NodeJS.ProcessEnv = { ...process.env };
+		// Comando de terminal escolhido pelo agente: sem credenciais do processo pai (ver util/env.ts).
+		const env: NodeJS.ProcessEnv = safeEnv();
 		if (params.env !== undefined) {
 			if (!Array.isArray(params.env)) throw new Error("env inválido");
 			for (const entry of params.env) {

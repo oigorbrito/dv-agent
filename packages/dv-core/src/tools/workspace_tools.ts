@@ -16,6 +16,7 @@ import {
 } from "node:fs";
 import { dirname } from "node:path";
 import type { AgentTool, AgentToolResult } from "@earendil-works/pi-agent-core";
+import { safeEnv } from "../util/env.ts";
 import { assertCommandAllowed, realWorkspaceRoot, resolveInWorkspace, WorkspaceViolation } from "./confinement.ts";
 
 export interface WorkspaceToolsOptions {
@@ -260,6 +261,8 @@ function runProcess(
 	return new Promise((resolvePromise, reject) => {
 		const child: ChildProcess = spawn(command, {
 			cwd,
+			// Comando do agente: sem credenciais do processo pai (ver util/env.ts).
+			env: safeEnv(),
 			shell: true,
 			windowsHide: true,
 			stdio: ["ignore", "pipe", "pipe"],

@@ -1,0 +1,24 @@
+{
+  "schema": "dv-corpus-pins-v1",
+  "tasks": {
+    "easy-01-calc": "208f01eda7164375de57f5afa6a9d4f554cb2580f747b3d30b197045afec10b0",
+    "easy-02-log-parser": "ed0d7f5f6f7c1f8a071e55ee5480718871450fd01fc464a712dd8505e4148ddc",
+    "easy-03-csv-normalizer": "d256bab46b038ca9d0cbab84206048ed1abcd679280c74d8879c653182865694",
+    "easy-04-rle-codec": "6632a7d57d5e45078183df31621afb7d3f989de6685d380aa12f5a48e3584c8e",
+    "easy-05-slug-dedup": "34c52ee4d53529e11d5991f8099aa3f3110ada44afb9636258a4c611fac41501",
+    "frontier-01-ssa-dominator-opt": "b5a46656c115ed699226050ae4fb5ad3cc250ddb178bdd93a22dad5fdb78a7cf",
+    "frontier-02-raft-consensus-sim": "52472a282692ba776805c89c3a7c0c382b3a2d95ff9bb32c27980b032c5121a6",
+    "frontier-03-incremental-type-infer": "10865ad1e69825fabec0a2581e19ceef01c3a0df9754a05995c3da8f146b6e1d",
+    "hard-01-mini-ini-ast": "511e0562600e175d0777043f5937a7a31c0684b1232dccc347d2394fcac1a677",
+    "hard-02-wal-ledger-replay": "10b1c7acfb0d9907470ddd12f1c5aaacdaa5daa7d714d6892f9722c7bf4eca57",
+    "hard-03-mini-sql-engine": "5f158cac78914def4a8ab891903ac7f922358ea16eef324aa887bb318e7c9f43",
+    "hard-04-crdt-lww-map": "441c21b0bf6a8316af38f1f9e4d7af8ce3e64c89085bc5e497a5e46c54124354",
+    "hard-05-bytecode-vm-gc": "ba4a1e2cec17185fdf36d2dd0dd66b584cedf9b2d64249c7d5847773c042920a",
+    "medium-01-semver-resolver": "dd5f0ae2f9a6e6347f2d11aa8763f6ae995ec449d0b255363d7c45061363628b",
+    "medium-02-interval-scheduler": "8724cf7c55276824d941f4b53c1e03306286da37d2f810c72a6a0fc2fb053aea",
+    "medium-03-topo-build-planner": "16c1cdc906244b76f79875a4ee942c6406b415e0dfacf7d850b8ce5e9cef9cf9",
+    "medium-04-lru-ttl-cache": "2bc9de516fbbcd30080fb3f56062327593da6f2a53ede21d7b40b921274633a1",
+    "medium-05-rate-limiter-sliding": "fc9e483774cf809c9ad3a9851a317285a173446916e826d77d44111bbaacf70b",
+    "negative-01-contradictory-spec": "5b7df7a588b5d56926e725369e56b0a2a296b40f911b8b10105a364763fcbd5f"
+  }
+}

@@ -14,10 +14,6 @@ const packages = [
 	"pi-telemetry",
 	"pi-ai",
 	"pi-agent-core",
-	"pi-tui",
-	"pi-mcp",
-	"pi-codemode",
-	"pi-coding-agent",
 ];
 
 for (const name of packages) {

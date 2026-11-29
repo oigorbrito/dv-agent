@@ -342,6 +342,7 @@ test("relatório: subscription mostra teto de custo n/a; budget_exceeded marca t
 		runs: 1,
 		solved: 0,
 		solve_rate: 0,
+		solve_rate_se: null,
 		ci_95_low: 0,
 		ci_95_high: 0.79,
 		escalation_rate: null,

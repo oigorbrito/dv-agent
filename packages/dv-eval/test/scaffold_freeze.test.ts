@@ -137,6 +137,8 @@ test("execução faux real: ledger e passo do resumo trazem a impressão digital
 			"easy-01-calc",
 			"--policies",
 			"single",
+			"--min-trials",
+			"1",
 			"--outdir",
 			out,
 		],

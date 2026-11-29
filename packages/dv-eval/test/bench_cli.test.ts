@@ -120,9 +120,24 @@ test("seleção: a lista do holdout (9 tarefas) resolve para exatamente essas 9"
 
 // ---------- CLI do dv-bench (sem chamada live: erros antes de executar; sucesso só em faux) ----------
 
+// Testes de integridade do CLI (não de leaderboard): padrão exploratório, sem a trava de 5 trials por tarefa.
 function bench(args: string[]) {
-	return spawnSync(process.execPath, ["scripts/dv-bench.ts", ...args], { cwd: ROOT, encoding: "utf8" });
+	const withPolicy = args.includes("--min-trials") ? args : [...args, "--min-trials", "1"];
+	return spawnSync(process.execPath, ["scripts/dv-bench.ts", ...withPolicy], { cwd: ROOT, encoding: "utf8" });
 }
+
+// Sem --min-trials, o CLI segue a regra de leaderboard: 3 repetições por tarefa são recusadas antes do outdir.
+test("CLI: padrão recusa 3 repetições por tarefa (mínimo de leaderboard = 5) antes de criar o outdir", () => {
+	const outdir = join(tmpdir(), `dv-bench-min-trials-${Date.now()}`);
+	const result = spawnSync(
+		process.execPath,
+		["scripts/dv-bench.ts", "--tasks", "easy-01-calc", "--auth-mode", "faux", "--repeats", "3", "--outdir", outdir],
+		{ cwd: ROOT, encoding: "utf8" },
+	);
+	assert.equal(result.status, 1);
+	assert.match(result.stderr, /abaixo do mínimo de 5 trials por tarefa/);
+	assert.equal(existsSync(outdir), false);
+});
 
 test("CLI: --tasks com ID inexistente sai com código 1, antes de criar o outdir", () => {
 	const outdir = join(mkdtempSync(join(tmpdir(), "dv-cli-")), "out");

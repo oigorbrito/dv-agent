@@ -54,6 +54,8 @@ export interface GroupRow {
 	runs: number;
 	solved: number;
 	solve_rate: number | null;
+	/** Erro padrão da taxa de resolução agrupado por tarefa (média das taxas por tarefa). Null com menos de 2 tarefas. */
+	solve_rate_se: number | null;
 	/** Intervalo de confiança de Wilson 95% (z=1,96) sobre solved/runs. Null sem execuções. */
 	ci_95_low: number | null;
 	ci_95_high: number | null;
@@ -120,6 +122,26 @@ export function aggregate(
 	return rows;
 }
 
+/**
+ * Erro padrão da taxa de resolução por tarefa: média das taxas por tarefa, com variância amostral sobre T tarefas.
+ * Trials da mesma tarefa são correlacionados; tratá-los como independentes subestima a incerteza.
+ */
+export function taskClusteredSe(runs: readonly RunRecord[]): number | null {
+	const byTask = new Map<string, { n: number; solved: number }>();
+	for (const r of runs) {
+		const t = byTask.get(r.task_id) ?? { n: 0, solved: 0 };
+		t.n += 1;
+		if (r.solved) t.solved += 1;
+		byTask.set(r.task_id, t);
+	}
+	const rates = [...byTask.values()].map((t) => t.solved / t.n);
+	const T = rates.length;
+	if (T < 2) return null;
+	const mean = rates.reduce((acc, x) => acc + x, 0) / T;
+	const variance = rates.reduce((acc, x) => acc + (x - mean) ** 2, 0) / (T - 1);
+	return round4(Math.sqrt(variance / T));
+}
+
 function groupRow(policy: PolicyName, tier: CorpusTier | "all", runs: readonly RunRecord[]): GroupRow {
 	const steps = runs.flatMap((r) => r.steps);
 	const sum = (pick: (m: LedgerMetrics) => number): number => steps.reduce((acc, s) => acc + pick(s.metrics), 0);
@@ -141,6 +163,7 @@ function groupRow(policy: PolicyName, tier: CorpusTier | "all", runs: readonly R
 		runs: runs.length,
 		solved,
 		solve_rate: runs.length === 0 ? null : round4(solved / runs.length),
+		solve_rate_se: taskClusteredSe(runs),
 		ci_95_low: ci === null ? null : round4(ci.low),
 		ci_95_high: ci === null ? null : round4(ci.high),
 		escalation_rate:

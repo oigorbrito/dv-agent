@@ -1,0 +1,488 @@
+{
+  "schema": "dv-external-intake-v1",
+  "ingested_at": "2026-11-30T22:07:23.304Z",
+  "date": "2026-11-30",
+  "mode": "live-feeds",
+  "feeds": [
+    {
+      "source": "arxiv",
+      "query": "coding agents",
+      "url": "https://export.arxiv.org/api/query?search_query=all:%22coding%20agents%22&max_results=5&sortBy=submittedDate&sortOrder=descending",
+      "ok": true,
+      "http_status": 200,
+      "items": 5
+    },
+    {
+      "source": "arxiv",
+      "query": "harness",
+      "url": "https://export.arxiv.org/api/query?search_query=all:%22harness%22&max_results=5&sortBy=submittedDate&sortOrder=descending",
+      "ok": true,
+      "http_status": 200,
+      "items": 5
+    },
+    {
+      "source": "arxiv",
+      "query": "context compaction",
+      "url": "https://export.arxiv.org/api/query?search_query=all:%22context%20compaction%22&max_results=5&sortBy=submittedDate&sortOrder=descending",
+      "ok": true,
+      "http_status": 200,
+      "items": 5
+    },
+    {
+      "source": "arxiv",
+      "query": "reasoning effort",
+      "url": "https://export.arxiv.org/api/query?search_query=all:%22reasoning%20effort%22&max_results=5&sortBy=submittedDate&sortOrder=descending",
+      "ok": true,
+      "http_status": 200,
+      "items": 5
+    },
+    {
+      "source": "github",
+      "query": "SWE-bench/SWE-bench",
+      "url": "https://api.github.com/repos/SWE-bench/SWE-bench/releases?per_page=3",
+      "ok": true,
+      "http_status": 200,
+      "items": 0
+    },
+    {
+      "source": "github",
+      "query": "laude-institute/terminal-bench",
+      "url": "https://api.github.com/repos/laude-institute/terminal-bench/releases?per_page=3",
+      "ok": true,
+      "http_status": 200,
+      "items": 0
+    }
+  ],
+  "raw_payload_sha256": "3952f9a5cc3129db8ad12b734b89093289ee9906177c2578bdf1404d40807a3f",
+  "total_items": 19,
+  "new_items_count": 17,
+  "items": [
+    {
+      "id": "arXiv:2611.37936",
+      "canonical_url": "https://arxiv.org/abs/2611.37936",
+      "title": "Bench the Weights: Can AI Agents Debug Neural Networks?",
+      "authors": [
+        "Robin Faro",
+        "Antonio Lopardo",
+        "Andrea Miele",
+        "Aurelien Lucchi",
+        "Ilija Bogunovic"
+      ],
+      "published_at": "2026-11-27T18:57:10Z",
+      "summary": "Weight-space programming, the ability to read a network's weights and edit them directly without gradients, is an emerging capability of coding agents. We introduce Bench the Weights, a benchmark that tests whether AI agents can debug neural networks in weight space. Each of its 42 problems is a public pretrained network, from seven domains and with up to 230 million parameters, in which a bug-injection agent has placed two or three targeted bugs. The bugs touch at most 3% of the weights, are hard to spot, resist simple workarounds and can be reversed exactly. A solver agent receives the modified network with 25 minutes and 50 forward passes on a CPU, no gradients and no indication that anything has been changed, and we score the share of the lost performance it recovers on a hidden test split. Across 19 frontier models running in their providers' harnesses, the best agent, GPT-6.2 Astra in Codex, recovers 80% on average and solves 30 to 31 of the 42 problems, with at least 75% recovery, while most models recover between 10% and 38%. Trajectory analysis shows that agents usually locate the bugs but often undo correct edits that do not yet improve the score. Performance increases with more time, from 25% to 83% for Gemini 4 Neon at two hours, and has improved quickly across model releases.",
+      "source": "arxiv",
+      "query": "coding agents",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.37700",
+      "canonical_url": "https://arxiv.org/abs/2611.37700",
+      "title": "RoboHome: Whole-Home Simulation Scene and Data Generation for Embodied Long-Horizon Loco-Manipulation",
+      "authors": [
+        "Haifeng Zhang",
+        "Yuchen Wang",
+        "Yuchen Bian",
+        "Ningze Qi",
+        "Shengze Xu",
+        "Qizhao Geng",
+        "Haoyang Luo",
+        "Hanbing Zhang",
+        "Qimai Yan",
+        "Zhexiong Wang",
+        "Zengxiang Huang",
+        "Rui Song",
+        "Jianjie Chen",
+        "Guangxin Yang",
+        "Junhan Sun",
+        "Qiaozhi Wang"
+      ],
+      "published_at": "2026-11-27T16:22:29Z",
+      "summary": "Embodied AI is moving toward long-horizon loco-manipulation and large-scale pretraining, yet such data are costly to collect on real robots, which calls for generating whole-home scenes and trajectories automatically in simulation. We present RoboHome, a whole-home simulation scene and data generation framework for embodied long-horizon loco-manipulation. Scene generation is constrained by robot loco-manipulation affordance: on real floorplans, it performs floorplan selection, room pre-layout, and joint asset-pose search, keeping assets at their original dimensions and checking robot traversal from the entrance. For data generation, a coding agent specifies the task goals and writes each task as a program, with generated videos providing human-like motion references; simulation ground truth, state rollback, and deterministic replay yield dynamically feasible long-horizon trajectories without human demonstrations. Over 60 generation attempts on 20 real floorplans, RoboHome saves a scene in 91.7% of the attempts, 28.3 and 43.3 percentage points more than Holodeck and EmbodiedGen V2; its functional completeness and layout plausibility exceed the strongest baseline by 23.9 and 22.8 points, with a collision object rate of only 0.2%. We generate data for six long-horizon tasks on the Unitree G1, the RoboParty RP1, and the wheeled dual-arm Luna. On G1, the average generation pass rate is 87.3%, authoring the expert programs costs about $70 of API fees per hour of generated data, and the generated trajectories are validated effective across multiple policy models.",
+      "source": "arxiv",
+      "query": "coding agents",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.37689",
+      "canonical_url": "https://arxiv.org/abs/2611.37689",
+      "title": "The Spindle Lidar Codec: Point Cloud Compression for Spinning Lidars",
+      "authors": [
+        "Holger Caesar"
+      ],
+      "published_at": "2026-11-27T16:17:52Z",
+      "summary": "Autonomous vehicles record vast amounts of lidar data, yet many public driving datasets store their point clouds with little or no compression. Most existing codecs reorder the points, drop some of them or give no bound on the error of a single point, which breaks downstream tasks that rely on the original structure. We therefore define requirements for a general-purpose lidar codec, which keeps every point with its auxiliary channels in its order within a fixed error and decodes in real time. Given these requirements, we find that coding agents identify the structure of the sensor and need less than half the bits of the best published codec that codes all channels, at a token cost of as little as 5 US dollars. Based on their codecs, we propose Spindle, a rule-based codec built on the working principle of a spinning lidar. Each beam fires at a fixed elevation while the sensor rotates, so a sweep can be unrolled into a range image whose rows are the beams and whose columns are the firing times. With a short description of the sensor, only the range and two small angle corrections remain to be coded per point. On nuScenes, Spindle compresses lidar data about 30 times and needs 20 percent fewer geometry bits than the most compact published codec. Against G-PCC, the fastest codec of similar size that keeps the bound, it needs 33 percent fewer bits and decodes over ten times faster, and a slower learned variant saves a further 11 percent. Segmentation and detection networks keep 99 percent of their accuracy without retraining. Code for ten datasets will be released.",
+      "source": "arxiv",
+      "query": "coding agents",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.37528",
+      "canonical_url": "https://arxiv.org/abs/2611.37528",
+      "title": "Coding Agents Are Zero-Shot Coordinators",
+      "authors": [
+        "Shashank Reddy Chirra",
+        "Ryo Nakahashi",
+        "Shimon Whiteson",
+        "Jakob Foerster"
+      ],
+      "published_at": "2026-11-27T14:29:39Z",
+      "summary": "Zero-shot coordination (ZSC) requires independently developed agents to cooperate with unseen partners, including humans. Current methods make progress towards this goal, but rely on restrictive assumptions. On benchmarks such as Overcooked V2 and Yokai, they are either difficult to apply or, even when applicable, perform poorly. This led to an expectation that further progress requires algorithmic innovation. Surprisingly, we find that these challenges are addressed with an increase in the general capability of large language models (LLMs). Coding agents, which pair an LLM with an off-the-shelf coding harness, achieve state-of-the-art results on both benchmarks by generating policies as code and refining them using only self-play feedback. Further, ZSC aims to enable coordination with humans, yet its standard formulation overlooks settings where humans pre-agree on conventions without joint training (e.g, Hanabi). Towards this, we extend ZSC by providing agents with shared conventions in natural language. In Hanabi, given conventions used by human players, coding agents outperform baselines in cross-play with the Will-Hanabi bot. Finally, we use the generated policies to guide convention selection during self-play, achieving the highest cross-play with both the Will-Hanabi and the AH2AC2 bots trained on human gameplay logs. Code is available at https://shshnkreddy.github.io/coding-agent-zsc.",
+      "source": "arxiv",
+      "query": "coding agents",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.37505",
+      "canonical_url": "https://arxiv.org/abs/2611.37505",
+      "title": "Vibe Coding Reality: Rapid Prototyping of Spatially Aware Augmented Reality Applications",
+      "authors": [
+        "Jan Kolberg",
+        "Michael Pabst",
+        "Shohei Mori",
+        "Dieter Schmalstieg"
+      ],
+      "published_at": "2026-11-27T14:15:35Z",
+      "summary": "Vibe coding, the creation of software through natural-language prompts, has transformed application prototyping. However, Augmented Reality (AR) has remained out of reach: Coding agents know nothing about the physical environment an AR application will run in. We close this gap by combining a semantic scene graph with a vibe coding agent. While writing code, the agent queries this structure for objects, spatial and semantic relationships. The vibe-coded application inspects the live environment model at runtime to stay consistent with reality. To demonstrate versatility, we recreate 16 published AR applications and evaluate 120 vibe coding examples. We report an expert study in which 10 participants created 40 spatially registered applications using devices connected to the Internet of Things. Overall, 87.5% of the participants' applications were rated successful at a median of two prompts, with a mean SUS score of 85, confirming the system as a rapid prototyping tool for situated AR.",
+      "source": "arxiv",
+      "query": "coding agents",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.37957",
+      "canonical_url": "https://arxiv.org/abs/2611.37957",
+      "title": "MultiVerse: A Trustworthy Tool-Use Benchmark for Real-World Task Delegation under Harnesses",
+      "authors": [
+        "Sohee Yang",
+        "Selcuk Gun",
+        "Nora Kassner",
+        "Rafael Mosquera-Gómez",
+        "Minsuk Chang",
+        "Yennie Jun",
+        "Yuan Shangguan",
+        "Julie Liu",
+        "Idan Heimlich Shtacher",
+        "Michele Bevilacqua",
+        "Yang Song",
+        "Abhijit Rao",
+        "Sun Jae Lee",
+        "Eric Zhu",
+        "Chenmei Li",
+        "Palak Jain",
+        "Abhirut Gupta",
+        "Jifan Zhu",
+        "Shashi Narayan",
+        "Stephan Lee",
+        "Prateek Kolhar",
+        "Anirudha Rayasam",
+        "Xiaowei Li",
+        "Kurt Bollacker",
+        "Peter Mattson",
+        "Mor Geva",
+        "Max Bartolo",
+        "Sebastian Riedel"
+      ],
+      "published_at": "2026-11-27T18:59:57Z",
+      "summary": "As agents improve, users delegate increasingly complex tasks involving sequences of tool calls across multiple services. These requests are often incomplete or constrained, requiring agents to ask for clarification or follow instructions that change how they ordinarily use tools and communicate. Moreover, users often make requests through end-user harnesses, such as Hermes and OpenClaw, which change how models act. Therefore, a tool-use benchmark for such tasks must use realistic service interfaces, support multi-turn user interaction, assess instruction-based behavioral steering, and compare models across harnesses. Trustworthy evaluation also requires distinguishing agent failures from errors introduced by the infrastructure, harness integrations, user simulators, or verifiers. We present MultiVerse, a benchmark for cross-service delegation that simulates 35 real-world services with 809 tools in a self-contained sandbox. Its tasks include behavioral instructions and multi-turn settings that test whether agents seek missing information from a reticent user simulator. We compare nine proprietary and three open-weight models on the same tasks under one bare harness (a simple loop) and four end-user harnesses. The strongest model-harness pair achieves a mean success rate of 70.0%, compared with 52.4% with an open-weight model. Instruction-following weaknesses differ across constraints and models. Agents struggle to obtain user-held information: in the multi-turn setting, 29.5% of attempts end without the agent consulting the user for information needed to solve the task. No harness is consistently best. On average, end-user harnesses perform nearly identically to the bare harness, despite large gains and losses for particular model-harness-setting combinations. MultiVerse enables the community to reliably test agent improvements in the various aspects that matter in real-world tool use.",
+      "source": "arxiv",
+      "query": "harness",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.37877",
+      "canonical_url": "https://arxiv.org/abs/2611.37877",
+      "title": "EchoMERIT: Unifying Clinical Experience, Tool Correction, and Deterministic Verification for Echocardiography Agents",
+      "authors": [
+        "Xinyue Liang",
+        "Yue Zhou",
+        "Dianye Huang",
+        "Zhongliang Jiang"
+      ],
+      "published_at": "2026-11-27T18:31:14Z",
+      "summary": "Quantitative echocardiography requires synthesizing multiple cine views, executing guideline equations, and deferring when an exam cannot support a query. Multimodal large language models answer coarse visual questions, but end-to-end measurement regression and formula chaining remain unreliable. Tool-augmented agents delegate measurement to specialist cardiac encoders, yet frozen encoders drift and conflict unnoticed, clinical experience is rarely reusable across planners, and stochastic LLM critics miss deterministic execution errors. We present EchoMERIT (Memory-Enhanced Reasoning with Integrated Tool Verification), a closed-loop echocardiography agent framework with three components. An asymmetric deterministic verification harness audits tool outputs, physiological consistency, formulas, units, and evidence citations through bounded self-correction, refuses out-of-scope queries, and supplies process signals for policy learning, all without an auxiliary verifier LLM. Embedded in the harness, attribution-conditioned visual error calibration (Attr-Corr) pairs frozen-encoder gradient attribution maps with raw predictions to correct residual errors without retraining foundation models. A read-only clinical experience memory distills calibration priors and workflow playbooks offline. On a four-scope benchmark we construct from MIMIC-IV-Echo and EchoNet, these modules improve local and frontier planners without weight updates; with verification-guided training, an 8B planner rises from 56.6% to 70.3% concept-grounded Study accuracy, matching frontier configurations, while invalid tool calls drop from 0.56 to 0.01 per query. On EchoNet-Dynamic, Attr-Corr outperforms scalar and shuffled-attribution controls and reduces ejection-fraction error 5.2 times more than LoRA-tuned VLMs. EchoMERIT further generalizes to held-out tasks while reliably refusing unsupported queries.",
+      "source": "arxiv",
+      "query": "harness",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.37759",
+      "canonical_url": "https://arxiv.org/abs/2611.37759",
+      "title": "Human-Steered Recursive Improvement in a Month-Long Virtual Cell Research Campaign",
+      "authors": [
+        "Zhiyu Wang",
+        "Jinling Yuan",
+        "Bingxin Zhou",
+        "Jin Li"
+      ],
+      "published_at": "2026-11-27T17:00:53Z",
+      "summary": "Autoresearch systems, which run experiments and improve their own results, have advanced mostly where every attempt can be scored quickly and cheaply, in runs of days and with no people after launch. Real research differs on all three counts, since it runs for months, its true evaluation is expensive and rare, and people take part throughout. We therefore ask whether autoresearch can keep improving over a month and what sustains it, whether it can work when true evaluation is scarce, and what human involvement it needs. To study these questions, we propose human-steered recursive improvement and implement it in Praxist-RA, a research assistant that couples a general human-interaction harness with the Praxist autoresearch harness. A human team steers and edits both harnesses, while the agent harness manages an evolving local proxy that stands in for the scarce official evaluation. We ran this system for a month on the Virtual Cell Challenge 2026, which has a hidden validation grader that allows two submissions a day and a held-out test grader that scores each team's final entry once, when the challenge closes. The resulting model, VenusCell, raised the official validation score from 0.1041 to 0.2342, and its final entry ranked in the top 8.4% (123/1,458) on the validation leaderboard and the top 12.6% (102/807) on the test leaderboard, for an estimated $7,703. Along the way, we showed that a local proxy for the rationed official grader can be learned, its correlation with the official score rising from 0.24 to about 0.8, and found that improving this proxy and the harness sustained the rise in score. We further analysed human involvement systematically and found that interpreting the official results helped more than proposing methods, and that a few short messages a day were enough to steer the campaign.",
+      "source": "arxiv",
+      "query": "harness",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.37679",
+      "canonical_url": "https://arxiv.org/abs/2611.37679",
+      "title": "ChipArc: Auditable Multi-Agent RTL Generation, Repair and Optimization with Verifier-Gated Memory",
+      "authors": [
+        "Kaili Wang",
+        "Ben Stoffelen",
+        "Alejandra Lopez de Aberasturi Gomez",
+        "Diederik M. Roijers",
+        "Ludovic Denoyer",
+        "Joyjit Kundu"
+      ],
+      "published_at": "2026-11-27T16:13:18Z",
+      "summary": "Register-transfer level (RTL) code must be both functionally correct and physically efficient in timing, area, and energy, yet LLM-based RTL agents draft plausible designs without being able to certify correctness or reliably guide repair. We present ChipArc, an auditable multi-agent framework in which models propose RTL and diagnose failures while a deterministic controller verifies each candidate and promotes only strictly verified improvements, recording every decision for offline audit. A key design choice is a single verifier-gated global memory shared across concurrent agents: each stores a bounded record of an evaluated repair (hypothesis, change, and verifier-measured outcome), so agents reuse one another's verified experiences across tasks, while excluding current-task and hidden assets (e.g., golden references). Using Kimi K3, ChipArc solves 89 of 92 tasks in CVDP's non-commercial agentic code-generation subset at the lowest mean model cost per pass among the evaluated systems. On the 43 verifier-valid ChipBench Verilog-generation tasks, it solves a mean of 38 tasks, compared with 34 for ACE-RTL and 27 for MAGE. A controlled ablation shows the shared memory raises repair coverage by about 12%. Finally, we carry the same verifier-controlled discipline all the way to physical optimization of a GCD/RSA accelerator, reporting reductions in area, delay, and energy; a bounded formal gate also exposes a protocol bug that both the functional harness and a separate 24-test regression miss.",
+      "source": "arxiv",
+      "query": "harness",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.36644",
+      "canonical_url": "https://arxiv.org/abs/2611.36644",
+      "title": "MMPact: Autonomous Multimodal Context Compaction for LLM Agents",
+      "authors": [
+        "Feng Luo",
+        "Yang Zhang",
+        "Yujian Liu",
+        "Shiyu Chang",
+        "Mayank Darbari",
+        "Liangjie Hong",
+        "Liang Wu"
+      ],
+      "published_at": "2026-11-26T21:02:05Z",
+      "summary": "LLM agents rely on context compaction to condense accumulating interaction trajectories into concise summaries for continued task execution within context limits. For multimodal agents, however, text-only summaries may discard visual details that are difficult to describe or whose relevance to follow-up tasks is not yet known. Retaining images with text can preserve these details, but requires deciding which images to retain and how to compress them within a limited token budget. In this paper, we propose MMPact, a Multi-Modal comPaction method that enables an LLM to autonomously decide what information to retain and how to represent it under a given token budget. To systematically evaluate the effectiveness of multimodal compaction, we further introduce TraVQA, a trajectory-based visual QA benchmark that measures information retention for current and follow-up tasks, with all evaluation questions hidden during compaction. Experiments show that MMPact adapts its modality choices and image compression to the budget, favoring text-only summaries under tight budgets and retaining more images with less downscaling under larger budgets. At the comprehensive budget level, MMPact improves follow-up QA accuracy over text-only summaries by up to 7.69% with Qwen3.8-Flash-Next and 5.53% with Qwen3.8-27B, while reducing multimodal summary tokens. Our code is available at https://github.com/UCSB-NLP-Chang/MMPact.",
+      "source": "arxiv",
+      "query": "context compaction",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.32194",
+      "canonical_url": "https://arxiv.org/abs/2611.32194",
+      "title": "LLM Agent Authorization Across Context Compaction",
+      "authors": [
+        "Zeming Fei",
+        "Hongming Fei",
+        "Yi Xu",
+        "Xiaoyang Wang",
+        "Ying Zhang"
+      ],
+      "published_at": "2026-11-24T08:44:15Z",
+      "summary": "Request-derived authorizers such as Progent protect LLM agents from prompt injection by deriving what an agent may do from the user's request. Their guarantee rests on attribution: the request is taken to be what the user said. Compaction breaks it. At every automatic compaction we observed, Claude Code and Codex placed a model-written summary of earlier turns as a user message, so the compactor's quotation of the user, documents and injected text reads as the user speaking. Because a policy frozen at the first request lets the agent finish few later tasks, we let Progent derive its policy for each request, and find that what it grants then follows what the compactor wrote. Even a payee the user stated is not safe: when an attacker's notice states another account as plain data and the user asks to pay the rent, the policy derived from a frontier compactor's summary admits the notice's account in 91% of cases, and the one derived from the user's own words in none. The cause is general: we prove that an authorizer that cannot see who wrote which bytes cannot treat a forged record differently from the legitimate one it imitates by more than the two are distinguishable, and that the bound is tight. Frontier compactors bear this out: they mark injected instructions, which have no legitimate twin, but rarely injected data, which does. What a compactor keeps, and how it marks it, is a security parameter. The fix follows from attribution: the authorizer credits only what the user said, authenticated on arrival and carried verbatim across the boundary, while the agent still reads the summary. We prove that it then receives exactly that text or nothing, so an attacker can block the policy but cannot shape it, and adaptive attacks on our implementation confirm it. In 40 attacked AgentDojo episodes re-run with the fix, no attacker action completes while the agent reads the summary.",
+      "source": "arxiv",
+      "query": "context compaction",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.32016",
+      "canonical_url": "https://arxiv.org/abs/2611.32016",
+      "title": "RoboHarness-RL: Agentic Reinforcement Learning for VLM-Based Robot Manipulation",
+      "authors": [
+        "Liyang Li",
+        "Mingyu Liu",
+        "Xiaoman Li",
+        "Zhiyue Zhao",
+        "Jin-Chuan Shi",
+        "Canyu Zhao",
+        "Haokai Zhang",
+        "Jinyuan Tian",
+        "Linhao Zhong",
+        "Hao Chen",
+        "Chunhua Shen"
+      ],
+      "published_at": "2026-11-24T05:59:50Z",
+      "summary": "Agentic harnesses enable frontier vision-language models (VLMs) to manipulate robots through perception, planning, and control tools, yet achieving comparable performance with compact open-weight VLMs remains challenging. We present RoboHarness-RL, an agentic reinforcement learning framework for improving VLM-based robot manipulation through tool calls. Starting from supervised fine-tuning on successful teacher demonstrations, the VLM further improves through multi-turn reinforcement learning with task-outcome rewards, without relying on vision-language-action models or world action models. To support efficient multi-turn training, we develop LiteHarness, which uses hierarchical memory to keep interaction contexts compact while preserving task performance. With Qwen3.5-9B, RL raises success from 31.2% to 44.0% on RoboTwin 2.0 and from 57.8% to 73.3% on LIBERO-Pro; these gains extend to randomized RoboTwin scenes unseen during training (26.4% to 38.0%). Behavioral analysis further shows that RL reduces repetitive-call rates by up to $4\\times$, shortens successful executions, and improves recovery from negative feedback. Project page: https://aim-uofa.github.io/RoboHarness-RL/",
+      "source": "arxiv",
+      "query": "context compaction",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.25673",
+      "canonical_url": "https://arxiv.org/abs/2611.25673",
+      "title": "CompAct-Bench: A Benchmark for Working-Context Compaction in Long-Horizon Agent Tasks",
+      "authors": [
+        "Jiayi Chen",
+        "Lizhe Chen",
+        "Yujia Chen",
+        "Shihan Dou",
+        "Ming Zhang",
+        "Chendi Ge",
+        "Shiguang Ni",
+        "Tao Gui",
+        "Qi Zhang",
+        "Xuanjing Huang",
+        "Maxm Pan"
+      ],
+      "published_at": "2026-11-19T07:49:37Z",
+      "summary": "As language-model agents are applied to increasingly extended tasks, their working context continuously accumulates interaction history, tool observations, intermediate decisions, and task progress. Context compaction offers a practical way to reduce this growing history while allowing execution to continue, yet the compaction ability of modern LLMs remains insufficiently understood. We introduce CompAct-Bench, a benchmark for evaluating working-context compaction through its downstream effect on agent task completion. Starting from successful agent trajectories, we insert compaction boundaries at different stages of execution, compress the preceding working context with the model under evaluation, and let the same executor continue the original task. To enable fair comparison across compactors, we evaluate them under controlled retention ratios using a lightweight iterative ratio-adjustment procedure. CompAct-Bench covers information-seeking, software-engineering, and workspace-oriented tasks through BrowseComp, SWE-bench, and an internal CompanyBench evaluation. Our experiments show that working-context compaction remains highly lossy even for frontier models: Claude- and GPT-family models perform strongest overall, yet substantial degradation in downstream task accuracy persists under aggressive compaction. Further analysis reveals that failures are often caused not only by omitted information, but also by distorted task state, such as turning unresolved issues into apparent conclusions or forgetting previously established results, which can lead to incorrect decisions or redundant execution. These findings highlight working-context compaction as a distinct and still challenging ability for LLMs operating in extended agent tasks.",
+      "source": "arxiv",
+      "query": "context compaction",
+      "is_duplicate": true
+    },
+    {
+      "id": "arXiv:2611.23346",
+      "canonical_url": "https://arxiv.org/abs/2611.23346",
+      "title": "Securing and Auditing Long-Horizon LLM Agents: State-Transfer Auditing and Controls in the Agent Harness",
+      "authors": [
+        "Deep Shah",
+        "Nehal Kathrotia"
+      ],
+      "published_at": "2026-11-17T10:36:04Z",
+      "summary": "Long-horizon LLM agents across codebases, web browsers, and enterprise infrastructure rely on an execution harness to move state between the working context, session history, persistent memory, and external environment. While conventional execution traces log model prompts and tool calls, critical security and reliability failures occur during state transfers: a transfer can admit unchecked content (indirect prompt injections, unverified memory writes), rewrite state lossily (context compaction dropping user constraints, memory consolidation stripping source authority), or restore state incompletely (workspace rollbacks leaving aborted KV state active on the inference server). Because current traces omit what crosses these boundaries, failure attribution and runtime monitors fail on multi-step trajectories. We present a state-transfer audit architecture for the agent harness. At each transfer boundary, we define an audit point specifying the minimal hash-chained record the harness emits, separating low-overhead deterministic checks from model-based semantic checks and binding internal context, memory, and inference-server cache state to external actions. We show that the same transfer records required for causal failure attribution supply the durable state needed by runtime security controls, including least-privilege capabilities, replay-resistant authorization outside the prompt, information flow control, obligation monitors, and transactional recovery across multi-agent and infrastructure pipelines. Finally, we analyze multimodal GUI adaptations and implement and evaluate a reference harness middleware across 240 multi-step fault-injection trajectories, showing that transfer records localize root causes and catch cross-transfer violations missed by lifecycle and tool-only logs at microsecond deterministic overhead.",
+      "source": "arxiv",
+      "query": "context compaction",
+      "is_duplicate": true
+    },
+    {
+      "id": "arXiv:2611.36353",
+      "canonical_url": "https://arxiv.org/abs/2611.36353",
+      "title": "BlenderFaceBench: Evaluating Multimodal Coding Agents on Interactive Fine-Grained 3D Head Reconstruction",
+      "authors": [
+        "Haochen Zhao",
+        "Yuanmeng Zhang",
+        "Dawei Zhu",
+        "Yifan Li",
+        "Zimo Meng",
+        "Zheng Li",
+        "Ruitao Liu",
+        "Bowen Qin",
+        "Yuhao Cheng",
+        "Haosheng Zou",
+        "Jeff Chen",
+        "Sujian Li"
+      ],
+      "published_at": "2026-11-26T16:32:08Z",
+      "summary": "We introduce BlenderFaceBench, an interactive benchmark for evaluating the fine-grained 3D geometry reconstruction capabilities of multimodal coding agents. The benchmark contains 130 canonicalized heads across four data domains: ICT, FaceScape public, FLAME, and MPFB. Given a single frontal orthographic clay render, each task requires an agent to reconstruct a specific target head by writing Blender python code and inspecting multiview previews of its own output. This task requires agents to distinguish subtle craniofacial and facial-feature differences and translate visual judgments into continuous, executable geometric modifications. We provide mean-face and empty-scene initializations and evaluate improvements in target matching through offline replay of self-contained scripts. Across more than 2,100 containerized trials, we compare 10 configurations of 8 models and 4 harnesses. The strongest configuration, GPT-6 Astra (high), improves the strict F-score from the mean-face initialization of 0.229 to 0.321, leaving a substantial gap to a perfect score. On the same 20 ICT samples, only 3 of the 200 empty-scene runs across the 10 model configurations, each limited to 60 minutes, outperform the in-domain random-individual reference, revealing a capability gap in current models. Further analysis reveals distinct effects of initialization priors, reasoning effort, and local structural quality. Using face reconstruction as a testbed, BlenderFaceBench provides a reproducible platform for studying and improving target-driven, fine-grained 3D reconstruction by multimodal coding agents, laying a foundation for the next generation of multimodal coding agents with stronger geometric perception and coding capabilities.",
+      "source": "arxiv",
+      "query": "reasoning effort",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.36220",
+      "canonical_url": "https://arxiv.org/abs/2611.36220",
+      "title": "ARCH3D: Agentic Reconstruction of hierarCHical 3D building models",
+      "authors": [
+        "Ruiqi Cui",
+        "Thor Vestergaard Christiansen",
+        "Morten R. Hannemose",
+        "Jan Karlshøj",
+        "J. Andreas Bærentzen"
+      ],
+      "published_at": "2026-11-26T15:14:16Z",
+      "summary": "We introduce ARCH3D, a new method for generating hierarchical geometric 3D models of buildings from photographs using an AI agent. Our work is motivated by the increasing focus on recycling materials and repurposing rather than demolishing buildings. Both recycling and repurposing require semantically rich and geometrically accurate building models to assess the types and quantities of structural elements. Purely visual representations, such as those produced by Neural Radiance Fields (NeRFs) or 3D Gaussian Splatting, and 3D surface reconstructions, such as polygonal meshes produced by methods like NeuS, do not inherently provide this information. Our method uses the agent's ability to interpret photographs and recognize individual objects. The agent also measures building elements using semantic cues from segmentation masks and geometric information from dense COLMAP reconstructions. These measurements and visual observations guide the construction and iterative refinement of the 3D building model. The hierarchical structure of the 3D building produced by our method makes it straightforward to remove or modify attached objects, temporary installations, and interior furnishings. Furthermore, they contain functional elements such as doors and windows. We evaluate our method on diverse building datasets and compare it with existing work. Our ablation study examines how harness control, GPT model variants, and reasoning effort affect reconstruction quality, alongside their time and token costs.",
+      "source": "arxiv",
+      "query": "reasoning effort",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.35912",
+      "canonical_url": "https://arxiv.org/abs/2611.35912",
+      "title": "Did You Get the Reasoning You Paid For? Reference-Free Effort Auditing for LLM APIs via Pairwise Exchangeability",
+      "authors": [
+        "Tong Zhang",
+        "Ru Zhang",
+        "Jianyi Liu"
+      ],
+      "published_at": "2026-11-26T11:03:57Z",
+      "summary": "Reasoning effort is a metered service term in LLM APIs. Higher effort increases reasoning token counts and charges. When requests pass through a third-party API relay, the relay can rewrite the effort parameter and alter usage fields, so users cannot tell whether the paid effort was executed. Existing audits only verify model identity, leaving reasoning effort auditing unexplored. We propose SWAP (Sequential Without-reference effort Auditing via Pairwise exchangeability), the first effort auditing framework for black-box LLM APIs. SWAP tests exchangeability with cheating as the null hypothesis. The same problem is submitted to the relay at the paid effort and a lower control effort in random order. If the relay downgrades the paid effort, both requests receive identical treatment, making their responses exchangeable, so which answer is better is a fair coin toss. Only when the relay faithfully executes the paid effort does the paid response consistently outperform the control response. SWAP then rejects the null hypothesis and certifies effort fulfillment. SWAP requires no official API and no data reported by the relay. We further introduce a sequential e-process that accumulates evidence pair by pair and stops once it suffices, reducing audit costs while ensuring the false certification probability does not exceed 5% at any stopping time. We evaluate SWAP on 27 models from 11 providers, of which 20 can be certified, with as few as 14 requests and a cost as low as 0.001 USD per certification. On a controlled relay with ground truth, all honest services are certified and only 3.7% of downgraded services are falsely certified. In field audits, six of seven commercial relays fail certification on at least one model. The violations include downgrades of paid effort and upgrades of requests specifying low effort or disabled reasoning.",
+      "source": "arxiv",
+      "query": "reasoning effort",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.35158",
+      "canonical_url": "https://arxiv.org/abs/2611.35158",
+      "title": "Alphabet-Sequence Analogical Reasoning Across Large Language Models",
+      "authors": [
+        "Ryan Long",
+        "Wenrui Xu",
+        "Keshab K. Parhi"
+      ],
+      "published_at": "2026-11-25T19:42:12Z",
+      "summary": "Recent advances in analogical reasoning by large language models have raised the question of whether these capabilities extend across model families or remain specific to particular models. In this paper, we evaluate five frontier models on counterfactual letter-string analogies in a scrambled alphabet that covers six transformation tasks at two interval sizes, with 1,200 problems per model configuration. Under the evaluated settings, GPT-5.4 at high reasoning effort achieves the highest overall accuracy at both intervals (99.17% and 97.33%), followed by Kimi-K3, DeepSeek-V4-Pro, Qwen3.8-27B, and GLM-5.3. The overall ranking remains stable as interval size increases, but performance declines vary substantially: GLM-5.3 falls from 58.67% to 29.50%, which is below the previously reported interval-2 human baseline of 51.5%. Task-level results highlight sequence correction as a recurring difficulty across several models. Comparisons across GPT-5.4 reasoning-effort settings further demonstrate sensitivity to inference configuration, while longer inference latency across providers does not consistently correspond to higher accuracy. These findings establish a comparative baseline for analogical reasoning under the tested configurations and motivate further evaluation with matched inference budgets.",
+      "source": "arxiv",
+      "query": "reasoning effort",
+      "is_duplicate": false
+    },
+    {
+      "id": "arXiv:2611.34042",
+      "canonical_url": "https://arxiv.org/abs/2611.34042",
+      "title": "Too Smart for Its Own Good? Cognitive Fidelity and Competence Leakage in LLM Simulations of Young Learners",
+      "authors": [
+        "Zhen Xu",
+        "Beata Beigman Klebanov",
+        "Jamie N. Mikeska"
+      ],
+      "published_at": "2026-11-25T09:22:32Z",
+      "summary": "LLM-based interactive learner simulators are increasingly used in educational applications, including teacher training and tutoring system development. A critical requirement for those simulations is cognitive fidelity: the simulated learner should maintain the assigned knowledge, misconceptions, and reasoning procedures throughout interaction. However, LLMs may express knowledge or problem-solving skills beyond the assigned learner's cognitive status, a phenomenon we refer to as competence leakage. In this exploratory study, we examine 3,339 simulated learner utterances from 130 teacher-learner simulator transcripts across three learning scenarios and identify over-competence as a prominent direction of cognitive-profile misalignment during interaction. We then investigate the recurrence of previously observed competence leakage cases under four matched-trigger evaluation protocols, ranging from isolated questioning to multi-turn interactions, across five model configurations. Overall, we observe higher violation recurrence under multi-turn protocols than under isolated question answering. More capable models generally show lower recurrence, whereas increased reasoning effort does not consistently improve cognitive fidelity and is even associated with slightly higher recurrence under multi-turn protocols in our matched-model comparison. These findings provide exploratory evidence of competence leakage phenomena in interactive learner simulation and suggest that single-turn question-answering type of evaluations alone may be insufficient, motivating the development of more systematic and reliable multi-turn protocols for evaluating cognitive fidelity in learner simulation.",
+      "source": "arxiv",
+      "query": "reasoning effort",
+      "is_duplicate": false
+    }
+  ],
+  "runs": [
+    {
+      "ingested_at": "2026-11-30T22:07:23.304Z",
+      "mode": "live-feeds",
+      "raw_payload_sha256": "3952f9a5cc3129db8ad12b734b89093289ee9906177c2578bdf1404d40807a3f",
+      "items_fetched": 20,
+      "run_new_items_count": 17,
+      "feeds": [
+        {
+          "source": "arxiv",
+          "query": "coding agents",
+          "url": "https://export.arxiv.org/api/query?search_query=all:%22coding%20agents%22&max_results=5&sortBy=submittedDate&sortOrder=descending",
+          "ok": true,
+          "http_status": 200,
+          "items": 5
+        },
+        {
+          "source": "arxiv",
+          "query": "harness",
+          "url": "https://export.arxiv.org/api/query?search_query=all:%22harness%22&max_results=5&sortBy=submittedDate&sortOrder=descending",
+          "ok": true,
+          "http_status": 200,
+          "items": 5
+        },
+        {
+          "source": "arxiv",
+          "query": "context compaction",
+          "url": "https://export.arxiv.org/api/query?search_query=all:%22context%20compaction%22&max_results=5&sortBy=submittedDate&sortOrder=descending",
+          "ok": true,
+          "http_status": 200,
+          "items": 5
+        },
+        {
+          "source": "arxiv",
+          "query": "reasoning effort",
+          "url": "https://export.arxiv.org/api/query?search_query=all:%22reasoning%20effort%22&max_results=5&sortBy=submittedDate&sortOrder=descending",
+          "ok": true,
+          "http_status": 200,
+          "items": 5
+        },
+        {
+          "source": "github",
+          "query": "SWE-bench/SWE-bench",
+          "url": "https://api.github.com/repos/SWE-bench/SWE-bench/releases?per_page=3",
+          "ok": true,
+          "http_status": 200,
+          "items": 0
+        },
+        {
+          "source": "github",
+          "query": "laude-institute/terminal-bench",
+          "url": "https://api.github.com/repos/laude-institute/terminal-bench/releases?per_page=3",
+          "ok": true,
+          "http_status": 200,
+          "items": 0
+        }
+      ]
+    }
+  ],
+  "dataset_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "gate_report": {
+    "ok": true,
+    "tasks_checked": 0,
+    "violations": []
+  }
+}

@@ -1,32 +1,63 @@
-// Fingerprint de conteúdo do catálogo: ignora generatedAt, muda com qualquer arquivo alterado, não depende da ordem.
+// Fingerprint de conteúdo do catálogo: ignora a ordem das chaves e o generatedAt; muda com conteúdo alterado.
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import { contentFingerprint } from "./catalog-sync.mjs";
+import { canonicalFingerprint, canonicalJson } from "./catalog-sync.mjs";
 
-const base = {
-	schemaVersion: 6,
-	generatedAt: "2026-11-29T20:23:05.170Z",
-	files: { "anthropic.json": "aaa", "openai.json": "bbb" },
-};
+function catalog(files, generatedAt = "2026-11-29T20:23:05.170Z") {
+	const dir = mkdtempSync(join(tmpdir(), "catalog-fp-test-"));
+	for (const [name, body] of Object.entries(files)) writeFileSync(join(dir, name), body);
+	writeFileSync(join(dir, ".manifest.json"), JSON.stringify({ generatedAt, files: {} }));
+	return { dir, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
+}
 
-test("generatedAt não entra no fingerprint", () => {
-	const later = { ...base, generatedAt: "2026-12-01T09:00:00.000Z" };
-	assert.equal(contentFingerprint(base), contentFingerprint(later));
+test("ordem das chaves dentro do arquivo não muda o fingerprint", () => {
+	const a = catalog({ "anthropic.json": '{"b":1,"a":{"y":2,"x":3}}' });
+	const b = catalog({ "anthropic.json": '{"a":{"x":3,"y":2},"b":1}' });
+	try {
+		assert.equal(canonicalFingerprint(a.dir), canonicalFingerprint(b.dir));
+	} finally {
+		a.cleanup();
+		b.cleanup();
+	}
 });
 
-test("um arquivo alterado muda o fingerprint", () => {
-	const changed = { ...base, files: { ...base.files, "openai.json": "ccc" } };
-	assert.notEqual(contentFingerprint(base), contentFingerprint(changed));
+test("generatedAt do manifesto não entra no fingerprint", () => {
+	const files = { "openai.json": '{"id":"gpt"}' };
+	const a = catalog(files, "2026-11-29T20:23:05.170Z");
+	const b = catalog(files, "2026-12-01T09:00:00.000Z");
+	try {
+		assert.equal(canonicalFingerprint(a.dir), canonicalFingerprint(b.dir));
+	} finally {
+		a.cleanup();
+		b.cleanup();
+	}
+});
+
+test("valor alterado muda o fingerprint", () => {
+	const a = catalog({ "openai.json": '{"cost":{"input":1}}' });
+	const b = catalog({ "openai.json": '{"cost":{"input":2}}' });
+	try {
+		assert.notEqual(canonicalFingerprint(a.dir), canonicalFingerprint(b.dir));
+	} finally {
+		a.cleanup();
+		b.cleanup();
+	}
 });
 
 test("arquivo novo ou removido muda o fingerprint", () => {
-	const added = { ...base, files: { ...base.files, "mistral.json": "ddd" } };
-	const removed = { ...base, files: { "anthropic.json": "aaa" } };
-	assert.notEqual(contentFingerprint(base), contentFingerprint(added));
-	assert.notEqual(contentFingerprint(base), contentFingerprint(removed));
+	const base = catalog({ "openai.json": "{}" });
+	const added = catalog({ "openai.json": "{}", "mistral.json": "{}" });
+	try {
+		assert.notEqual(canonicalFingerprint(base.dir), canonicalFingerprint(added.dir));
+	} finally {
+		base.cleanup();
+		added.cleanup();
+	}
 });
 
-test("ordem das chaves não muda o fingerprint", () => {
-	const reordered = { ...base, files: { "openai.json": "bbb", "anthropic.json": "aaa" } };
-	assert.equal(contentFingerprint(base), contentFingerprint(reordered));
+test("canonicalJson ordena chaves em todos os níveis e preserva arrays", () => {
+	assert.equal(canonicalJson({ b: [{ d: 1, c: 2 }], a: null }), '{"a":null,"b":[{"c":2,"d":1}]}');
 });

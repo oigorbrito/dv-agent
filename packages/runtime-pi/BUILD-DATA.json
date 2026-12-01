@@ -1,5 +1,5 @@
 {
   "schema": "dv-runtime-build-v1",
-  "pi_ai_data_manifest_sha256": "9f80cc6dc089beadc4df3da6a10d7041b7e51590708844671ed3e5fac98e1224",
+  "pi_ai_data_manifest_sha256": "a138b1cc4423bbcaf711d2ee61bc75226becedd80e8a3a02479782689fd55af7",
   "note": "snapshot local de catálogo hidratado (gitignored upstream); não reproduzível sem a fonte de rede na mesma data"
 }

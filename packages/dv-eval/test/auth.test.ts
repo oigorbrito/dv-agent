@@ -12,6 +12,7 @@ import { deepseekProvider } from "@earendil-works/pi-ai/providers/deepseek";
 import { CredentialFileError, FileCredentialStore } from "../src/auth/file_credential_store.ts";
 import { openLiveSession } from "../src/auth/live_session.ts";
 import { requireSubscriptionSession, resolveAuthPath, SubscriptionLoginRequired } from "../src/auth/subscription.ts";
+import { fixtureCatalog } from "./fixtures_catalog.ts";
 
 const FAKE_ACCESS = "tok-access-TESTE-NAO-REAL";
 const FAKE_REFRESH = "tok-refresh-TESTE-NAO-REAL";
@@ -120,6 +121,7 @@ test("openLiveSession subscription: sem credencial lança a instrução de login
 			provider: "anthropic",
 			modelId: "claude-sonnet-4-5",
 			authPath: tempAuthFile({}),
+			catalogLookup: fixtureCatalog,
 		}),
 		SubscriptionLoginRequired,
 	);
@@ -131,6 +133,7 @@ test("openLiveSession subscription: com sessão OAuth, custo é sessão de assin
 		provider: "anthropic",
 		modelId: "claude-sonnet-4-5",
 		authPath: tempAuthFile({ anthropic: oauthCredential() }),
+		catalogLookup: fixtureCatalog,
 	});
 	assert.equal(session.priceBook.kind, "subscription");
 	assert.equal(session.model.provider, "anthropic");

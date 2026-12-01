@@ -1,0 +1,48 @@
+name: catalog-sync
+
+# Sincroniza o catálogo do pi-ai com o upstream e abre PR só quando o conteúdo muda.
+# Não faz merge: a PR precisa de revisão humana.
+# Observação: o agendamento só roda a partir da branch padrão (main).
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Testes do fingerprint
+        run: node --test scripts/catalog-sync.test.mjs
+
+      - name: Sincronizar catálogo com o upstream
+        run: node scripts/catalog-sync.mjs
+
+      - name: Abrir PR se o conteúdo mudou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- packages/runtime-pi/BUILD-DATA.json; then
+            echo "sem mudança no conteúdo do catálogo"
+            exit 0
+          fi
+          BRANCH="catalog-sync-$(date -u +%Y%m%d)"
+          git checkout -b "$BRANCH"
+          git add packages/runtime-pi/BUILD-DATA.json
+          git -c user.name="catalog-sync" -c user.email="catalog-sync@users.noreply.github.com" \
+            commit -m "chore(catalog): sincroniza catálogo do pi-ai com o upstream"
+          git push -u origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "chore(catalog): sincroniza catálogo do pi-ai com o upstream" \
+            --body "PR automática. O conteúdo do catálogo mudou em relação ao snapshot commitado (ver packages/runtime-pi/BUILD-DATA.json). Revisar antes de mesclar."

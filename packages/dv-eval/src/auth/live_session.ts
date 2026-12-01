@@ -40,6 +40,8 @@ export async function openLiveSession(options: {
 	modelId: string;
 	authPath: string;
 	workspaceRoot?: string;
+	/** Resolve o modelo. Padrão: catálogo embutido do pi-ai. Testes passam um catálogo fixo. */
+	catalogLookup?: (provider: string, modelId: string) => Model<string> | undefined;
 }): Promise<LiveSession> {
 	if (options.provider === AGY_PROVIDER) {
 		// agy usa o login local do próprio agy (ACP sobre stdio): não há API key nem auth.json do pi-ai.
@@ -61,9 +63,9 @@ export async function openLiveSession(options: {
 		throw new Error(`provedor desconhecido no pi-ai: ${options.provider}`);
 	}
 	// Entrada de CLI validada contra o catálogo acima; o tipo genérico do catálogo não aceita string.
-	const model = getBuiltinModel(options.provider as BuiltinProvider, options.modelId as never) as
-		| Model<string>
-		| undefined;
+	const model = options.catalogLookup
+		? options.catalogLookup(options.provider, options.modelId)
+		: (getBuiltinModel(options.provider as BuiltinProvider, options.modelId as never) as Model<string> | undefined);
 	if (model === undefined) throw new Error(`modelo ausente no catálogo pi-ai: ${options.provider}/${options.modelId}`);
 	const key = `${options.provider}/${options.modelId}`;
 

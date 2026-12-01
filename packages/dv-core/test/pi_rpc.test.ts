@@ -2,7 +2,7 @@
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import test from "node:test";
-import type { Model } from "@earendil-works/pi-ai";
+import { type Model, normalizeContext } from "@earendil-works/pi-ai";
 import { createPiRpcStreamFn, type ProcessLike, runPiRpcTurn, type SpawnFn } from "../src/index.ts";
 
 interface FakeRpcHarness {
@@ -154,7 +154,11 @@ test("pi-rpc StreamFn: redige credenciais em erro de transporte e devolve stopRe
 		maxTokens: 8192,
 	} as Model<string>;
 
-	const stream = streamFn(model, { messages: [{ role: "user", content: "oi", timestamp: Date.now() }] });
+	// O StreamFn recebe o TranscriptContext produzido por normalizeContext (como o Agent faz) e pode devolver uma Promise.
+	const stream = await streamFn(
+		model,
+		normalizeContext({ messages: [{ role: "user", content: "oi", timestamp: Date.now() }] }),
+	);
 	const msg = await stream.result();
 	assert.equal(msg.stopReason, "error");
 	assert.doesNotMatch(msg.errorMessage ?? "", /sk-ant-secret1234567890/);

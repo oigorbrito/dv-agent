@@ -82,6 +82,8 @@ export interface SmokeOptions {
 	model?: string;
 	/** Caminho do auth.json para subscription. Padrão: resolveAuthPath() (DV_AUTH_FILE ou ~/.pi/agent/auth.json). */
 	authPath?: string;
+	/** Resolve o modelo no lugar do catálogo embutido do pi-ai (testes). */
+	catalogLookup?: (provider: string, modelId: string) => Model<string> | undefined;
 	/** Modelo do degrau 1 (ladder) ou do editor (architect-editor) em api-key. Opcional: sem ele, reusa --model. */
 	escalationModel?: string;
 	/** Lista ordenada de provider/modelId para todos os degraus da política ladder. */
@@ -557,6 +559,7 @@ async function prepareEngine(
 		modelId: ref.modelId,
 		authPath: options.authPath ?? resolveAuthPath(),
 		...(workspaceRoot === undefined ? {} : { workspaceRoot }),
+		...(options.catalogLookup === undefined ? {} : { catalogLookup: options.catalogLookup }),
 	});
 }
 

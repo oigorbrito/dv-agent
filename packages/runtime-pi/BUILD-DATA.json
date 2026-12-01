@@ -1,5 +1,7 @@
 {
-  "schema": "dv-runtime-build-v1",
-  "pi_ai_data_manifest_sha256": "a138b1cc4423bbcaf711d2ee61bc75226becedd80e8a3a02479782689fd55af7",
-  "note": "snapshot local de catálogo hidratado (gitignored upstream); não reproduzível sem a fonte de rede na mesma data"
+  "schema": "dv-runtime-build-v2",
+  "catalog_content_sha256": "2f51b40cd1827cb82f431f2bc4ee3e6f2db16fa449622ed74decbfbc5096de64",
+  "catalog_snapshot_date": "2026-12-01",
+  "catalog_source": "upstream ao vivo (models.dev v2, OpenRouter, Vercel AI Gateway, NVIDIA NIM, Radius) via catalog/generate.ts --strict --data-only",
+  "note": "fingerprint de conteúdo dos arquivos do catálogo; o snapshot em src/providers/data é gitignored e não é reproduzível sem a fonte de rede na data indicada"
 }
